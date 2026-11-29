@@ -6,6 +6,8 @@
 > writing scripts and running reviewed browser steps; each run found a
 > problem that is now fixed (see `models/compat-model.ts`), but a complete
 > build still needs testing. It needs proper testing before you rely on it.
+> For this reason it is **not included in the Docker image** (see
+> [How OpenGPT runs it](#how-opengpt-runs-it)).
 
 The engine behind the agent's browser: it builds and runs website tools. The
 Agent page uses it through the browser tools ([agent](agent.md#the-browser)).
@@ -62,9 +64,15 @@ pages you allow, and never resubmits a login the site rejected.
   `browser_engine.py` speaks MCP over the process's stdin and stdout: it
   calls `mint`, follows the job with `get_job`, and answers its questions
   with `provide_input`.
-- The Docker image includes it: a build stage on Node.js 24 builds it, and
-  the final image has Node.js 24 and Chromium (`PLAYWRIGHT_BROWSERS_PATH=/opt/playwright`,
-  `BROWSER_ENGINE_NODE=/usr/local/bin/node`).
+- **The Docker image does not include it.** The engine isn't fully working yet
+  and its Node.js 24 packages plus Chromium add several hundred MB, so it is
+  left out of the image. In the container the browser reports as unavailable
+  (Settings > Browser) and everything else works; the engine runs locally via
+  `./start.sh`. To put it back, add a Node.js 24 build stage, copy
+  `node_modules` and `dist` into the app stage, install Chromium
+  (`PLAYWRIGHT_BROWSERS_PATH=/opt/playwright`,
+  `BROWSER_ENGINE_NODE=/usr/local/bin/node`), and remove the
+  `backend/browser_engine/` line from `.dockerignore`.
 - `./start.sh` builds it the first time and after it changes (when Node.js 24
   is found), and installs Chromium. On Windows the browser isn't available.
 

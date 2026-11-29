@@ -18,7 +18,7 @@ the Code page. Data is stored in MySQL.
 | `backend/browser_engine/` | The browser engine (TypeScript, Node 24): builds website tools in a local Chromium; the backend runs it as a child process for the agent's browser | [its AGENTS.md](backend/browser_engine/AGENTS.md) |
 | `docs/` | Developer docs: architecture, configuration, one page per service, guides, decisions | [docs/README.md](docs/README.md) |
 | `README.md` | What OpenGPT is, quick start, configuration | |
-| `Dockerfile`, `docker-compose.yml`, `.dockerignore` | The `genaiwithms/opengpt` image (backend + built frontend + coding agent + browser engine) and MySQL | [Run with Docker](docs/guides/run-with-docker.md) |
+| `Dockerfile`, `docker-compose.yml`, `.dockerignore` | The `genaiwithms/opengpt` image (backend + built frontend + coding agent; the browser engine is excluded) and MySQL | [Run with Docker](docs/guides/run-with-docker.md) |
 | `.github/workflows/ci.yml` | CI: tests, frontend build, coding agent type check and browser engine tests on pushes to `main` and pull requests; then builds and pushes the image to Docker Hub | [Run with Docker](docs/guides/run-with-docker.md#how-the-published-image-is-built) |
 
 More specific `AGENTS.md` files override this one for their folder.
@@ -62,6 +62,10 @@ finish. Add or update tests with every behaviour change.
   `.dockerignore` lets in only `backend/`, `frontend/`, `coding-agent/` and
   `LICENSE`, without `.env` files, storage or databases. A new system
   dependency or folder the app needs at runtime goes in the `Dockerfile` too.
+  The browser engine (`backend/browser_engine/`) is deliberately excluded: it
+  isn't working reliably yet and its Node.js 24 packages plus Chromium would
+  add several hundred MB. Its code stays in the repo and runs locally via
+  `./start.sh`; in the image the browser reports as unavailable.
 - **Keep the licence.** `coding-agent/` is based on an MIT-licensed project;
   keep `coding-agent/LICENSE` and its credits. In `backend/browser_engine/`, keep
   `THIRD_PARTY_NOTICES.md` and the licence headers of adapted files.
