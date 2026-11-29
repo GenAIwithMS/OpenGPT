@@ -3,13 +3,14 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import {
-  Bot, CalendarClock, Check, ChevronRight, Circle, CheckCircle2, Loader2, MessageCircleQuestion, Play, Send,
+  Bot, CalendarClock, Check, ChevronRight, Circle, CheckCircle2, Loader2, MessageCircleQuestion, Play,
   ShieldQuestion, Square, Wrench, X,
 } from 'lucide-react';
 import { agentService, browserService } from '../../services/api';
 import { markdownComponents } from '../MessageList';
 import BrowserInputCard from './BrowserInputCard';
 import AgentInput from './AgentInput';
+import ApprovalQuestions from '../ApprovalCard';
 import { ScheduleDialog, SchedulesList } from './Schedules';
 
 const STATUS = {
@@ -161,12 +162,10 @@ const ToolStep = ({ call, result }) => {
 };
 
 const QuestionCard = ({ question, answer, current, sessionId, onChanged }) => {
-  const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
-  const send = async (e) => {
-    e.preventDefault();
-    if (!text.trim()) return;
+  const send = async (text) => {
+    if (!text || !text.trim()) return;
     setBusy(true);
     setError(null);
     try {
@@ -177,81 +176,90 @@ const QuestionCard = ({ question, answer, current, sessionId, onChanged }) => {
       setBusy(false);
     }
   };
+
+  // Past questions stay in the timeline as a compact, read-only note.
+  if (!current) {
+    return (
+      <div className="rounded-xl border border-gray-700/70 p-3 text-sm">
+        <p className="flex items-start gap-2 text-gray-100">
+          <MessageCircleQuestion size={16} className="mt-0.5 shrink-0 text-amber-300" />
+          <span className="whitespace-pre-wrap">{question}</span>
+        </p>
+        {answer && <p className="mt-2 pl-6 text-gray-400">You answered: {answer}</p>}
+      </div>
+    );
+  }
+
+  // The live question: a free-text answer in the shared approval card.
   return (
-    <div className={`rounded-xl border p-3 text-sm ${current ? 'border-amber-500/40 bg-amber-500/5' : 'border-gray-700/70'}`}>
-      <p className="flex items-start gap-2 text-gray-100">
-        <MessageCircleQuestion size={16} className="mt-0.5 shrink-0 text-amber-300" />
-        <span className="whitespace-pre-wrap">{question}</span>
-      </p>
-      {answer && <p className="mt-2 pl-6 text-gray-400">You answered: {answer}</p>}
-      {current && (
-        <form onSubmit={send} className="mt-3 flex gap-2 pl-6">
-          <label htmlFor="agent-answer" className="sr-only">Your answer</label>
-          <input id="agent-answer" value={text} onChange={(e) => setText(e.target.value)} autoFocus maxLength={4000}
-            placeholder="Your answer"
-            className="min-w-0 flex-1 rounded-lg border border-gray-600 bg-transparent px-3 py-1.5 text-gray-100 outline-none focus:border-gray-400" />
-          <button type="submit" disabled={busy || !text.trim()} aria-label="Send answer"
-            className="rounded-lg bg-blue-600 px-3 py-1.5 text-white hover:bg-blue-500 disabled:opacity-50">
-            {busy ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
-          </button>
-        </form>
-      )}
-      {error && <p role="alert" className="mt-2 pl-6 text-xs text-red-300">{error}</p>}
-    </div>
+    <ApprovalQuestions
+      header="The agent needs your input"
+      questions={[{ q: question, type: 'radio', options: [], allowCustom: true }]}
+      busy={busy}
+      error={error}
+      resettable={false}
+      onSkip={() => send('Please continue with your best judgment.')}
+      onSubmit={(answers) => send(answers[0].text)}
+    />
   );
 };
 
-const ApprovalCard = ({ approval, decision, current, sessionId, onChanged }) => {
-  const [busy, setBusy] = useState(null);
+const AgentApprovalCard = ({ approval, decision, current, sessionId, onChanged }) => {
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const decide = async (value) => {
-    setBusy(value);
+    setBusy(true);
     setError(null);
     try {
       await agentService.decide(sessionId, value);
       onChanged();
     } catch (err) {
       setError(err.message);
-      setBusy(null);
+      setBusy(false);
     }
   };
-  return (
-    <div className={`rounded-xl border text-sm ${current ? 'border-amber-500/40 bg-amber-500/5' : 'border-gray-700/70'}`}>
-      <div className="flex items-center gap-2 px-3 pt-3">
-        <ShieldQuestion size={16} className="shrink-0 text-amber-300" />
-        <p className="min-w-0 flex-1 font-medium text-gray-100">
-          {current ? `Allow ${approval.tool}?` : approval.tool}
-          <span className="ml-2 font-normal text-gray-400">{approval.connector}</span>
-        </p>
-        {decision && (
-          <span className={`flex items-center gap-1 text-xs ${decision === 'deny' ? 'text-red-300' : 'text-green-300'}`}>
-            {decision === 'deny' ? <X size={13} /> : <Check size={13} />}{decision === 'deny' ? 'Denied' : 'Allowed'}
-          </span>
-        )}
-      </div>
-      <div className="space-y-2 px-3 py-2.5">
-        {current && (
-          <p className="text-xs text-gray-400">
-            {approval.destructive
-              ? 'The agent wants to use a tool that can change or delete data in your account.'
-              : 'The agent wants to use a tool that can make changes in your account.'}
+
+  const argumentsBlock = approval.arguments && approval.arguments !== '{}' ? (
+    <pre className="thin-scroll mb-3 max-h-40 overflow-auto rounded-lg bg-black/30 p-2.5 font-mono text-[11px] text-gray-200">{approval.arguments}</pre>
+  ) : null;
+
+  if (!current) {
+    return (
+      <div className="rounded-xl border border-gray-700/70 text-sm">
+        <div className="flex items-center gap-2 px-3 pt-3">
+          <ShieldQuestion size={16} className="shrink-0 text-amber-300" />
+          <p className="min-w-0 flex-1 font-medium text-gray-100">
+            {approval.tool}
+            <span className="ml-2 font-normal text-gray-400">{approval.connector}</span>
           </p>
-        )}
-        {approval.arguments && approval.arguments !== '{}' && (
-          <pre className="thin-scroll max-h-40 overflow-auto rounded-lg bg-black/30 p-2.5 font-mono text-[11px] text-gray-200">{approval.arguments}</pre>
-        )}
-        {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
-      </div>
-      {current && (
-        <div className="flex items-center gap-2 border-t border-amber-500/20 px-3 py-2.5">
-          <button type="button" disabled={!!busy} onClick={() => decide('allow')}
-            className="rounded-md bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-500 disabled:opacity-60">Allow</button>
-          <button type="button" disabled={!!busy} onClick={() => decide('deny')}
-            className="rounded-md px-3 py-1.5 text-red-300 hover:bg-red-500/10 disabled:opacity-60">Deny</button>
-          {busy && <Loader2 size={15} className="animate-spin text-gray-400" />}
+          {decision && (
+            <span className={`flex items-center gap-1 text-xs ${decision === 'deny' ? 'text-red-300' : 'text-green-300'}`}>
+              {decision === 'deny' ? <X size={13} /> : <Check size={13} />}{decision === 'deny' ? 'Denied' : 'Allowed'}
+            </span>
+          )}
         </div>
-      )}
-    </div>
+        {argumentsBlock && <div className="px-3 py-2.5">{argumentsBlock}</div>}
+      </div>
+    );
+  }
+
+  return (
+    <ApprovalQuestions
+      header={`${approval.connector} · approve an action`}
+      questions={[{
+        q: `Allow ${approval.tool}?`,
+        type: 'radio',
+        options: ['Allow', 'Deny'],
+        allowCustom: false,
+      }]}
+      detail={argumentsBlock}
+      autoAdvance={false}
+      busy={busy}
+      error={error}
+      resettable={false}
+      onSkip={() => decide('deny')}
+      onSubmit={(answers) => decide(answers[0].selected[0] === 0 ? 'allow' : 'deny')}
+    />
   );
 };
 
@@ -412,7 +420,7 @@ const Session = ({ sessionId, onChanged }) => {
             if (item.kind === 'message') return <div key={item.key} className="text-gray-200"><Markdown>{item.text}</Markdown></div>;
             if (item.kind === 'tool') return <ToolStep key={item.key} call={item.call} result={item.result} />;
             if (item.kind === 'question') return <QuestionCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
-            if (item.kind === 'approval') return <ApprovalCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
+            if (item.kind === 'approval') return <AgentApprovalCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
             if (item.kind === 'browser') {
               return <BrowserInputCard key={item.key} request={item.request} current={item.current} done={item.done}
                 sessionId={sessionId} onChanged={changed} />;

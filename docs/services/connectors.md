@@ -47,7 +47,8 @@ Each MCP tool becomes a chat tool named `server__tool`.
 - Any other tool **asks first**: the tool sends an `approval` event into the
   stream and waits; the user's answer arrives at
   `POST /api/chat/approvals/{id}`. No answer in 5 minutes, Stop, or a request
-  that isn't from a live chat counts as no.
+  that isn't from a live chat counts as no. In chat the question is shown as
+  the shared approval card (Allow / Deny, with the tool arguments).
 
 The card on the settings page shows "Connected · n tools" or the reason it
 couldn't connect (`/api/connectors` includes the chat status).
