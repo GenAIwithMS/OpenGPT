@@ -787,6 +787,37 @@ class ChatService:
         return True
 
     @staticmethod
+    def replace_message_content(thread_id: str, message_index: int, content: str) -> bool:
+        """Replace the text of one saved reply.
+
+        ``message_index`` is the message's position in the conversation as the
+        UI lists it (the same filter ``load_conversation`` uses: tool messages
+        are hidden and empty replies are skipped). Used when the selection bar
+        rewrites a passage and the user keeps it. Additional metadata (tool
+        used, research log) is preserved.
+        """
+        config = {"configurable": {"thread_id": thread_id}}
+        state = chatbot.get_state(config)
+        messages = state.values.get("messages", []) if state and state.values else []
+        displayed = [
+            m for m in messages
+            if isinstance(m, HumanMessage) or (isinstance(m, AIMessage) and m.content)
+        ]
+        if message_index < 0 or message_index >= len(displayed):
+            return False
+        target = displayed[message_index]
+        if not isinstance(target, AIMessage):
+            return False
+        # A message with an existing id replaces the stored one.
+        chatbot.update_state(
+            config,
+            {"messages": [AIMessage(id=target.id, content=content, additional_kwargs=target.additional_kwargs)]},
+            as_node="chat_node",
+        )
+        touch_thread(thread_id)
+        return True
+
+    @staticmethod
     def update_thread_title(thread_id: str, title: str) -> bool:
         """Update the title for a thread"""
         try:

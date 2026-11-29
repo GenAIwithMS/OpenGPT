@@ -11,6 +11,7 @@ open with a docstring explaining how they work; the feature pages in
 | `chatbot.py` | The LangGraph chat graph: system prompt, tools per message, tool node, checkpointers, thread titles | [chat](../../../docs/services/chat.md) |
 | `thread.py` | Thread ids and title generation | [chat](../../../docs/services/chat.md) |
 | `citations.py` | Search sources to numbered links | [chat](../../../docs/services/chat.md) |
+| `selection.py` | AI actions on text selected from a reply (explain, rewrite, tone) | [chat](../../../docs/services/chat.md) |
 | `run_lock.py` | One reply at a time per thread | |
 | `rag.py` | Document storage, chunking, local embeddings, FAISS search | [documents](../../../docs/services/documents-and-knowledge.md) |
 | `knowledge.py` | The knowledge base and its `Knowledge` tool | [documents](../../../docs/services/documents-and-knowledge.md) |

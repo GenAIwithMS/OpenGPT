@@ -13,7 +13,30 @@ import ReportCard from './ReportCard';
 import ChatApprovalCard from './ChatApprovalCard';
 import { CodeBlock, CodeBlockCode, CodeBlockGroup, CopyButton } from './ui/code-block';
 import CitationChip from './CitationChip';
+import SelectionActions from './SelectionActions';
 import { cleanTableRows, parseCitation, stripCitationMarkers, withSourceTag } from '../lib/citations';
+
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Replace the `occurrence`-th copy of `target` in `content` (0-based). Falls
+// back to a whitespace-tolerant match, since a selection taken from rendered
+// markdown can differ from the source in line breaks and spacing. Returns
+// null when the passage can't be found (e.g. it spans inline formatting).
+function replaceOccurrence(content, target, replacement, occurrence = 0) {
+  if (!target) return null;
+  const positions = [];
+  for (let i = content.indexOf(target); i !== -1; i = content.indexOf(target, i + target.length)) {
+    positions.push(i);
+  }
+  if (positions.length) {
+    const at = positions[Math.min(Math.max(occurrence, 0), positions.length - 1)];
+    return content.slice(0, at) + replacement + content.slice(at + target.length);
+  }
+  const words = target.split(/\s+/).filter(Boolean).map(escapeRegExp);
+  if (!words.length) return null;
+  const match = new RegExp(words.join('\\s+')).exec(content);
+  return match ? content.slice(0, match.index) + replacement + content.slice(match.index + match[0].length) : null;
+}
 
 function nodeToString(node) {
   if (typeof node === 'string') return node;
@@ -366,16 +389,70 @@ const MessageItem = memo(function MessageItem({
   canRegenerate,
   onRegenerate,
   onEditMessage,
+  onReplaceMessage,
   onOpenResearch,
 }) {
   const [editing, setEditing] = useState(false);
   const [editValue, setEditValue] = useState('');
+
+  // Text selected inside a reply, with where to anchor the action bar (px
+  // relative to the message wrapper) and which occurrence of the text it is.
+  const proseRef = useRef(null);
+  const wrapRef = useRef(null);
+  const [selection, setSelection] = useState(null);
 
   const isUser = message.type === 'human';
   const isResearch = !isUser && message.tool_used === 'deep_research' && !!message.research;
   // A research report is shown as a card that opens in the side panel; a
   // failed run's error text stays inline like a normal answer.
   const asReportCard = isResearch && !!message.content.trim() && !message.content.startsWith('⚠️');
+
+  // Track text selected in this reply. The bar shows only for a non-empty
+  // selection that starts inside the message body; an empty selection (a click
+  // elsewhere) leaves it alone so the bar's own buttons stay usable.
+  useEffect(() => {
+    if (isUser || message.streaming) return undefined;
+    const handler = () => {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+      const range = sel.getRangeAt(0);
+      const container = proseRef.current;
+      if (!container || !container.contains(range.commonAncestorContainer)) return;
+      const text = sel.toString().trim();
+      if (!text) return;
+      const rects = Array.from(range.getClientRects()).filter((r) => r.width || r.height);
+      const last = rects[rects.length - 1];
+      const box = wrapRef.current?.getBoundingClientRect();
+      if (!last || !box) return;
+      // How many copies of the selection already appeared before it (rendered
+      // text keeps source order), so the right copy is replaced in the source.
+      const pre = document.createRange();
+      pre.selectNodeContents(container);
+      pre.setEnd(range.startContainer, range.startOffset);
+      const before = pre.toString();
+      let occurrence = 0;
+      for (let i = before.indexOf(text); i !== -1; i = before.indexOf(text, i + text.length)) occurrence += 1;
+      setSelection({
+        text,
+        occurrence,
+        x: Math.round(last.left - box.left + last.width / 2),
+        y: Math.round(last.bottom - box.top + 10),
+      });
+    };
+    document.addEventListener('selectionchange', handler);
+    return () => document.removeEventListener('selectionchange', handler);
+  }, [isUser, message.streaming]);
+
+  // Keep a rewrite: swap the selected passage in the message and save it.
+  // Returns whether the passage was found in the source.
+  const applyRewrite = (replacement) => {
+    if (!selection) return false;
+    const next = replaceOccurrence(message.content, selection.text, replacement, selection.occurrence);
+    if (next == null) return false;
+    onReplaceMessage(index, next);
+    setSelection(null);
+    return true;
+  };
 
   const cancelEdit = () => {
     setEditing(false);
@@ -435,7 +512,7 @@ const MessageItem = memo(function MessageItem({
   }
 
   const bubbleInner = (
-    <div className="prose prose-invert max-w-none min-w-0">
+    <div ref={proseRef} className="prose prose-invert max-w-none min-w-0">
       {isResearch && (
         <ResearchCard
           events={message.research}
@@ -558,7 +635,19 @@ const MessageItem = memo(function MessageItem({
     <div className="py-3 px-4">
       <div className="max-w-3xl mx-auto flex justify-start">
         <div className="w-full min-w-0 px-4 py-1 rounded-lg text-gray-100">
-          {bubbleInner}
+          <div ref={wrapRef} className="relative">
+            {bubbleInner}
+            {selection && !message.streaming && (
+              <SelectionActions
+                key={`${selection.x}-${selection.y}-${selection.occurrence}`}
+                selectedText={selection.text}
+                x={selection.x}
+                y={selection.y}
+                onApply={applyRewrite}
+                onClose={() => setSelection(null)}
+              />
+            )}
+          </div>
           {message.memory_updated && !message.streaming && (
             <button type="button"
               onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SETTINGS_EVENT, { detail: 'personalization:memory' }))}
@@ -590,17 +679,19 @@ const MessageItem = memo(function MessageItem({
  * @param {object|null} props.streamingProgress  The live status for the message being written (thinking, steps).
  * @param {() => void} props.onRegenerate  Regenerate the last answer.
  * @param {(text: string, index: number) => void} props.onEditMessage  Edit a user message and answer again.
+ * @param {(index: number, content: string) => void} props.onReplaceMessage  Save a reply after keeping a selection rewrite.
  * @param {(index: number, view: 'activity'|'report') => void} props.onOpenResearch  Open a research run in the side panel.
  * @param {{index: number, view: string}|null} props.openResearch  What the side panel shows.
  */
-const MessageList = ({ messages, loading, streaming, streamingProgress, onRegenerate, onEditMessage, onOpenResearch, openResearch }) => {
+const MessageList = ({ messages, loading, streaming, streamingProgress, onRegenerate, onEditMessage, onReplaceMessage, onOpenResearch, openResearch }) => {
   const messagesEndRef = useRef(null);
 
   // Stable callbacks so memoized messages don't re-render when App does.
   const handlersRef = useRef({});
-  handlersRef.current = { onRegenerate, onEditMessage, onOpenResearch };
+  handlersRef.current = { onRegenerate, onEditMessage, onReplaceMessage, onOpenResearch };
   const handleRegenerate = useCallback(() => handlersRef.current.onRegenerate?.(), []);
   const handleEdit = useCallback((value, index) => handlersRef.current.onEditMessage?.(value, index), []);
+  const handleReplace = useCallback((index, content) => handlersRef.current.onReplaceMessage?.(index, content), []);
   const handleOpenResearch = useCallback((index, view) => handlersRef.current.onOpenResearch?.(index, view), []);
 
   useEffect(() => {
@@ -630,6 +721,7 @@ const MessageList = ({ messages, loading, streaming, streamingProgress, onRegene
           canRegenerate={index === lastAiIndex && !message.streaming && !loading}
           onRegenerate={handleRegenerate}
           onEditMessage={handleEdit}
+          onReplaceMessage={handleReplace}
           onOpenResearch={handleOpenResearch}
         />
       ))}

@@ -66,6 +66,7 @@ OpenGPT is an open-source chat assistant built with LangGraph. It has a FastAPI 
 
 - **Any model provider**: one setting picks the OpenAI- or Anthropic-compatible endpoint and model ([Choosing a model](#choosing-a-model))
 - **Streaming chat** with live "thinking" and tool status, plus edit, regenerate and stop
+- **Rewrite selected text**: select a passage in a reply to explain it or improve, shorten, change tone or fix grammar; keep the rewrite to save it in the message
 - **Tools the model can use**: web search (Parallel, Brave as fallback), weather (OpenWeather), stock quotes (Alpha Vantage), calculator
 - **Inline citations**: search sources become links with title and date on hover
 - **Deep Research**: plans, searches in several rounds and writes a full report you can edit and download
