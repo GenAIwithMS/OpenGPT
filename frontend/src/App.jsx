@@ -247,6 +247,7 @@ function App() {
     regenerate,
     editMessage,
     updateReport,
+    replaceMessage,
     reset: resetChat,
     streamingProgress,
     stop,
@@ -850,6 +851,7 @@ function App() {
               streamingProgress={streamingProgress}
               onRegenerate={regenerate}
               onEditMessage={editMessage}
+              onReplaceMessage={replaceMessage}
               onOpenResearch={handleOpenResearch}
               openResearch={researchPanel}
             />

@@ -52,6 +52,11 @@ It can also use **websites** in a browser, and run tasks **on a schedule**
    (`POST .../answer` or `.../approval`) queues the session again, and the
    graph resumes inside the same tool call. Because each call is its own
    step, a call that already finished never runs twice.
+
+   Questions and approvals are answered in a shared card
+   (`frontend/src/components/ApprovalCard.jsx`): an `Ask_user` question shows a
+   free-text answer, and an approval shows Allow / Deny, with the tool
+   arguments above.
 4. **Finish.** When the model replies without tool calls, that reply is the
    result and the session is `done`.
 

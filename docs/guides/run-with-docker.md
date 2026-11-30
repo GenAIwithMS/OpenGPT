@@ -1,9 +1,11 @@
 # Run with Docker
 
-The image `genaiwithms/opengpt` holds the backend, the built frontend, the
-coding agent and the agent's browser (the browser engine with Node.js 24 and
-Chromium, which adds a few hundred MB). MySQL runs as a second container. Nothing secret is in the
-image: settings come from `backend/.env` and environment variables.
+The image `genaiwithms/opengpt` holds the backend, the built frontend and the
+coding agent. It does **not** include the agent's browser (the browser engine):
+that part doesn't work reliably yet, so it is left out to keep the image from
+growing by several hundred MB for a feature that can't be relied on. MySQL runs
+as a second container. Nothing secret is in the image: settings come from
+`backend/.env` and environment variables.
 
 ## Start
 
@@ -62,10 +64,18 @@ for example under `volumes:` add `- ./my-projects:/data/projects`.
 
 ## The agent's browser
 
-The browser works in the image as it is: Settings > Browser should say it's
-ready. Saved website tools are kept in the storage volume
-(`app/storage/browser/integrations`); the browser itself starts empty for
-every task. Scheduled tasks run only while the container is running.
+The browser is **not included in this image**, on purpose. The engine isn't
+fully working yet, and its Node.js 24 packages plus Chromium add several
+hundred MB, so it is left out rather than making every image bigger for a
+feature that can't be relied on. In the container, Settings > Browser says it
+isn't available; chat, the Code page and the Agent page otherwise work
+normally.
+
+To use the browser, run OpenGPT locally with `./start.sh` (it builds the engine
+when Node.js 24 is installed). To put it back in the image, add the Node.js 24
+build stage and Chromium install described in
+[docs/services/browser-engine.md](../services/browser-engine.md), and drop the
+`backend/browser_engine/` line from `.dockerignore`.
 
 ## Open it to your network
 

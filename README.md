@@ -66,6 +66,7 @@ OpenGPT is an open-source chat assistant built with LangGraph. It has a FastAPI 
 
 - **Any model provider**: one setting picks the OpenAI- or Anthropic-compatible endpoint and model ([Choosing a model](#choosing-a-model))
 - **Streaming chat** with live "thinking" and tool status, plus edit, regenerate and stop
+- **Rewrite selected text**: select a passage in a reply to explain it or improve, shorten, change tone or fix grammar; keep the rewrite to save it in the message
 - **Tools the model can use**: web search (Parallel, Brave as fallback), weather (OpenWeather), stock quotes (Alpha Vantage), calculator
 - **Inline citations**: search sources become links with title and date on hover
 - **Deep Research**: plans, searches in several rounds and writes a full report you can edit and download
@@ -219,7 +220,7 @@ The **Agent** page runs a task in the background, step by step: it writes a plan
 - **Close the page any time.** It keeps working; after a restart, an interrupted session continues with **Continue**.
 - **Stop** at any time. Limits: `AGENT_MAX_STEPS` (50 model calls) and `AGENT_MAX_MINUTES` (30) per run, then **Continue** goes on. Choose its model in Settings > Models (**Agent**).
 
-- **Websites.** For sites you have no connector for, the agent can use a browser (needs Node.js 24 and the built browser engine; Settings > Browser says what is missing). It asks before it uses a site and before any change, and when a site needs a login it asks you for it on the page: the login goes only to the browser, is typed only on that site and is never saved. Each website task leaves a saved tool that runs again quickly.
+- **Websites.** For sites you have no connector for, the agent can use a browser (needs Node.js 24 and the built browser engine; Settings > Browser says what is missing). This runs locally only; the browser engine is not in the Docker image. It asks before it uses a site and before any change, and when a site needs a login it asks you for it on the page: the login goes only to the browser, is typed only on that site and is never saved. Each website task leaves a saved tool that runs again quickly.
 
 - **Schedules.** Run a task once, every day, on some weekdays or by a cron line, in your timezone ("every weekday at 09:00: summarise my issues and draft an update"). A scheduled run prepares everything and waits for your approval before it changes anything; an approval nobody answers within a day expires. OpenGPT must be running at that time.
 

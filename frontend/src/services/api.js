@@ -165,6 +165,15 @@ export const chatService = {
     await api.post(`/chat/approvals/${enc(approvalId)}`, { decision });
   },
 
+  // Run an AI action on a passage selected from a reply (the selection bar).
+  // Streams {content} chunks then {done:true}. Stateless: nothing is saved.
+  selectionAction: (body, onMessage, onError) =>
+    postStream('/chat/actions/stream', body, onMessage, onError, (e) => Boolean(e.done || e.error)),
+
+  // Save an edited reply after keeping a selection rewrite.
+  replaceMessage: async (threadId, messageIndex, content) =>
+    (await api.put(`/threads/${enc(threadId)}/messages/${enc(messageIndex)}`, { content })).data,
+
   // Get all threads
   getThreads: async () => {
     const response = await api.get('/threads');

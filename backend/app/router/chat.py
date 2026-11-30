@@ -22,10 +22,12 @@ from app.schema.models import (
     ThreadResponse,
     DocumentQueryRequest,
     DocumentQueryResponse,
-    DocumentInfoResponse
+    DocumentInfoResponse,
+    SelectionActionRequest,
+    ReplaceMessageRequest,
 )
 from app.services.chat import ChatService
-from app.services import chat_approvals
+from app.services import chat_approvals, selection
 from pydantic import BaseModel
 from app.services.rag import ingest_document, retrieve_from_document, has_document, get_document_info, SUPPORTED_EXTENSIONS
 from app.exceptions import NotFoundError, ValidationError, AppError
@@ -233,6 +235,31 @@ def chat_stream(request: ChatStreamRequest):
         raise _internal_error(e) from e
 
 
+@chat_router.post("/chat/actions/stream", dependencies=LIMITED)
+def selection_action_stream(request: SelectionActionRequest):
+    """Run an AI action on a passage selected from a reply, streaming the result.
+
+    Stateless: nothing is saved here. The client keeps a rewrite by sending the
+    new message content to PUT /threads/{thread_id}/messages/{message_index}.
+    """
+    try:
+        def gen():
+            try:
+                for piece in selection.stream_action(request.text, request.action, request.instruction):
+                    yield f"data: {json.dumps({'content': piece})}\n\n"
+                yield f"data: {json.dumps({'done': True})}\n\n"
+            except AppError as e:
+                yield f"data: {json.dumps({'error': e.message})}\n\n"
+            except Exception as e:
+                yield f"data: {json.dumps({'error': _stream_error(e)})}\n\n"
+
+        return StreamingResponse(gen(), media_type="text/event-stream")
+    except AppError:
+        raise
+    except Exception as e:
+        raise _internal_error(e) from e
+
+
 @chat_router.post("/chat/temp/{session_id}/end")
 def end_temporary_chat(session_id: str):
     """Forget a temporary chat's in-memory history once the client leaves it."""
@@ -354,6 +381,18 @@ def pin_thread(thread_id: str, request: PinRequest):
     thread_id = _require_thread_id(thread_id)
     ChatService.set_thread_pinned(thread_id, request.pinned)
     return {"thread_id": thread_id, "pinned": request.pinned}
+
+
+@chat_router.put("/threads/{thread_id}/messages/{message_index}")
+def replace_message(thread_id: str, message_index: int, request: ReplaceMessageRequest):
+    """Replace the text of one saved reply (after keeping a selection rewrite)."""
+    thread_id = _require_thread_id(thread_id)
+    # Replacing must not create a thread that doesn't exist.
+    if get_thread_title_from_db(thread_id) is None:
+        raise NotFoundError("Thread not found")
+    if message_index < 0 or not ChatService.replace_message_content(thread_id, message_index, request.content):
+        raise NotFoundError("Message not found")
+    return {"status": "success", "thread_id": thread_id, "message_index": message_index}
 
 
 @chat_router.put("/threads/{thread_id}/reports/{report_index}")

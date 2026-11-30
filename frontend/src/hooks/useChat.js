@@ -525,9 +525,26 @@ export const useChat = (threadId, onThreadCreated, skipLoadRef, isTempChat = fal
     setMessages(prev => prev.map((m, i) => (i === messageIndex ? { ...m, content } : m)));
   };
 
+  // Replace a saved reply's text (after keeping a selection rewrite) and save
+  // it to the thread when the reply is persisted (not a temporary chat or an
+  // unsaved/streaming bubble).
+  const replaceMessage = async (messageIndex, content) => {
+    const target = messages[messageIndex];
+    setMessages(prev => prev.map((m, i) => (i === messageIndex ? { ...m, content } : m)));
+    const isSaved = target && target.type === 'ai' && !target.streaming && !target.unsaved;
+    if (threadId && !isTempChat && isSaved) {
+      try {
+        await chatService.replaceMessage(threadId, messageIndex, content);
+      } catch (err) {
+        setError(err.message);
+      }
+    }
+  };
+
   return {
     messages,
     updateReport,
+    replaceMessage,
     loading,
     error,
     clearError: () => setError(null),

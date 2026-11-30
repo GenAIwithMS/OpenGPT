@@ -106,6 +106,23 @@ class UpdateReportRequest(BaseModel):
     content: str = Field(..., min_length=1, max_length=MAX_REPORT_CHARS, description="Edited report (markdown)")
 
 
+class SelectionActionRequest(BaseModel):
+    """Run an AI action on a passage selected from a reply (see SelectionActions)."""
+
+    text: str = Field(..., min_length=1, max_length=MAX_MESSAGE_CHARS, description="Selected passage")
+    action: Literal["improve", "shorten", "tone", "grammar", "explain", "custom"] = Field(
+        ..., description="What to do with the passage"
+    )
+    # For 'custom': the edit instruction. For 'tone': the tone to write in.
+    instruction: Optional[str] = Field(None, max_length=2000, description="Custom instruction or tone")
+
+
+class ReplaceMessageRequest(BaseModel):
+    """Replace the content of one saved reply, e.g. after keeping a rewrite."""
+
+    content: str = Field(..., min_length=1, max_length=MAX_REPORT_CHARS, description="New message content (markdown)")
+
+
 class NewThreadResponse(BaseModel):
     """Response model for creating a new thread"""
 

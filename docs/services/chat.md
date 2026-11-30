@@ -50,6 +50,25 @@ is on, never in temporary chats),
 connector tools named `server__tool`. A tool error becomes a short message
 the model can act on instead of failing the reply.
 
+## Selection actions
+
+Select text in a reply and a small bar appears beneath it: **Explain**,
+**Improve**, **Shorten**, **Tone**, **Grammar**, and a "Describe edits" box.
+
+- `POST /api/chat/actions/stream` (`app/services/selection.py`) runs the chosen
+  action on the selected passage and streams the model's answer. It is
+  stateless and rate limited: nothing is saved there.
+- A rewrite (Improve, Shorten, Tone, Grammar, or a custom instruction) streams
+  into a panel above the bar. **Keep** replaces the passage in the message and
+  saves it with `PUT /api/threads/{id}/messages/{index}` (`index` is the
+  message's position in the displayed conversation, as `GET /api/threads/{id}`
+  returns it; see `ChatService.replace_message_content`). **Discard** drops it.
+- **Explain** streams an explanation you can copy; it does not change the
+  message.
+- It works inside markdown text and code blocks. A selection that spans inline
+  formatting can't always be matched back to the source; the bar then says so
+  and leaves the message unchanged.
+
 ## Threads and temporary chats
 
 - Saved chats are LangGraph checkpoints in MySQL
@@ -67,12 +86,13 @@ the model can act on instead of failing the reply.
 ## API
 
 `POST /api/chat/stream`, `/chat/edit` (edit a message and regenerate),
-`/chat/regenerate`, `/chat/temp/{id}/end`, `/chat/approvals/{id}`;
-`GET /api/threads`, `GET /api/threads/{id}`, `POST /api/threads/new`
+`/chat/regenerate`, `/chat/temp/{id}/end`, `/chat/approvals/{id}`,
+`/chat/actions/stream` (selection actions); `GET /api/threads`,
+`GET /api/threads/{id}`, `POST /api/threads/new`
 (optional `{"project_id": ...}`), `PUT /api/threads/{id}/title`,
 `PUT /api/threads/{id}/project`, `PUT /api/threads/{id}/pin`
-(`{"pinned": true}`), `DELETE /api/threads/{id}`. Full list at `/docs` on a
-running backend.
+(`{"pinned": true}`), `PUT /api/threads/{id}/messages/{index}` (save an edited
+reply), `DELETE /api/threads/{id}`. Full list at `/docs` on a running backend.
 
 ## The chat menu
 
@@ -95,4 +115,4 @@ pinned chats first.
 ## Tests
 
 `tests/test_chat_node.py`, `tests/test_api.py`, `tests/test_citations.py`,
-`tests/test_checkpointer.py`, `tests/test_mcp_tools.py`.
+`tests/test_checkpointer.py`, `tests/test_mcp_tools.py`, `tests/test_selection.py`.
