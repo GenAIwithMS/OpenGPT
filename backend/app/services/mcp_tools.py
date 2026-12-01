@@ -249,19 +249,43 @@ def _wrap(conn: _Connection, tool, used: set) -> StructuredTool:
     )
 
 
-def chat_tools() -> list[StructuredTool]:
-    """Tools from every connector that is on for chat (connecting as needed).
-    Never raises: a connector that can't be reached is left out."""
+def _chat_connections() -> list[_Connection]:
+    """Connections for every connector that is on for chat (connecting as needed)."""
     try:
         specs = connectors.chat_servers()
         if not specs and not _conns:
             return []
-        conns = _run(_sync(specs), CONNECT_TIMEOUT + 5)
+        return _run(_sync(specs), CONNECT_TIMEOUT + 5)
     except Exception as e:  # noqa: BLE001
         logger.warning("Connector tools unavailable: %s", _reason(e))
         return []
+
+
+def chat_tools() -> list[StructuredTool]:
+    """Tools from every connector that is on for chat (connecting as needed).
+    Never raises: a connector that can't be reached is left out."""
     used: set = set()
-    return [_wrap(c, t, used) for c in conns if c.client is not None for t in c.tools]
+    return [_wrap(c, t, used) for c in _chat_connections() if c.client is not None for t in c.tools]
+
+
+def tool_index() -> list[dict]:
+    """The chat connectors and their tools, for the message box's @ menu:
+    [{id, name, title, connected, error, tools: [{name, tool, title, description}]}].
+    ``name`` of a tool is what the model sees (the same as in chat_tools)."""
+    used: set = set()
+    result = []
+    for conn in _chat_connections():
+        spec = conn.spec
+        tools = []
+        if conn.client is not None:
+            for t in conn.tools:
+                annotations = t.annotations
+                title = t.title or (annotations.title if annotations and annotations.title else None) or t.name
+                tools.append({"name": _tool_name(spec["name"], t.name, used), "tool": t.name,
+                              "title": title, "description": (t.description or "")[:200]})
+        result.append({"id": spec["id"], "name": spec["name"], "title": spec["title"],
+                       "connected": conn.client is not None, "error": conn.error, "tools": tools})
+    return result
 
 
 def status() -> dict:

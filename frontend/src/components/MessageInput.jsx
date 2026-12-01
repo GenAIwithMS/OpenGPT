@@ -10,7 +10,12 @@ import {
   BookOpen,
   X,
   Check,
+  Plug,
+  Wrench,
+  Sparkles,
 } from "lucide-react";
+import MentionMenu from "./MentionMenu";
+import { activeTrigger, loadPickable, menuItems, pickable, pickLabel, SKILL, CONNECTOR } from "../lib/mentions";
 import AttachmentCard from "./AttachmentCard";
 import { SEND_HINT } from "../lib/preferences";
 import { PromptInput, PromptInputTextarea, PromptInputActions, PromptInputAction } from "./ui/prompt-input";
@@ -19,11 +24,14 @@ import ModelPicker from "./ModelPicker";
 /**
  * The chat message box: text, attachments, the + menu (attach a file, web
  * search, blogs, deep research), the model menu and Send / Stop. Enter sends,
- * Shift+Enter adds a line; files can also be dropped on it.
+ * Shift+Enter adds a line; files can also be dropped on it. Typing @ picks a
+ * connected app or one of its tools, / picks a skill (see lib/mentions); the
+ * picks are sent in the tools list.
  *
  * @param {object} props
  * @param {(text: string, tools: string[], attachments: object[]) => (void|Promise)} props.onSendMessage
- *   Send the text with the tools picked in the + menu (e.g. `['search']`).
+ *   Send the text with the tools picked in the + menu (e.g. `['search']`) and the
+ *   @ and / picks (e.g. `['skill:pdf', 'connector:<id>']`).
  * @param {(file: File) => void} props.onAddAttachment  A file was picked or dropped.
  * @param {(id: string) => void} props.onRemoveAttachment
  * @param {() => void} props.onStop  Stop the reply being written.
@@ -51,6 +59,13 @@ const MessageInput = ({
   const plusButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuItemsRef = useRef([]);
+  // @ and / picks: keys like "skill:pdf" (lib/mentions).
+  const [picks, setPicks] = useState([]);
+  const [mention, setMention] = useState(null);       // {trigger, query, start, caret} while typing one
+  const [mentionIndex, setMentionIndex] = useState(0);
+  const [pickData, setPickData] = useState(pickable());
+  const [pickLoading, setPickLoading] = useState(false);
+  const textareaEl = useRef(null);
 
   const inputDisabled = uploadingAttachment;
   const showStop = disabled && !uploadingAttachment;
@@ -136,19 +151,94 @@ const MessageInput = ({
     if (message.trim() && !disabled) {
       const sentText = message;
       const sentTools = selectedTools;
-      const result = onSendMessage(sentText, sentTools, pendingAttachments);
+      const sentPicks = picks;
+      const result = onSendMessage(sentText, [...sentTools, ...sentPicks], pendingAttachments);
       setMessage("");
       setSelectedTools([]);
+      setPicks([]);
+      setMention(null);
       // Not sent (e.g. the upload failed): give the prompt back for a retry,
       // unless the user already started typing something new.
       Promise.resolve(result).then((sent) => {
         if (sent === false) {
           setMessage((current) => current || sentText);
           setSelectedTools((current) => (current.length ? current : sentTools));
+          setPicks((current) => (current.length ? current : sentPicks));
         }
       });
     }
   };
+
+  // ---- @ and / menu
+
+  const items = mention ? menuItems(mention.trigger, mention.query, pickData, picks) : [];
+
+  // Called on every caret move and edit: open, narrow or close the menu.
+  const handleSelect = (e) => {
+    const el = e.target;
+    textareaEl.current = el;
+    const found = el.selectionStart === el.selectionEnd ? activeTrigger(el.value, el.selectionStart) : null;
+    if (!found) {
+      setMention(null);
+      return;
+    }
+    const opening = !mention || mention.trigger !== found.trigger || mention.start !== found.start;
+    setMention({ ...found, caret: el.selectionStart });
+    if (opening) {
+      setMentionIndex(0);
+      setPickLoading(true);
+      loadPickable({ force: true })
+        .then((data) => setPickData({ ...data }))
+        .finally(() => setPickLoading(false));
+    } else if (mention.query !== found.query) {
+      setMentionIndex(0);
+    }
+  };
+
+  const pick = (item) => {
+    if (!item || item.kind === "note" || item.disabled || !mention) return;
+    // Take the typed "@que" out of the text; the pick shows as a chip.
+    const rest = message.slice(0, mention.start) + message.slice(mention.caret);
+    setMessage(rest);
+    setPicks((current) => {
+      let next = current.filter((k) => k !== item.key);
+      // Picking a whole app replaces picks of its single tools.
+      if (item.kind === "connector") {
+        const id = item.key.slice(CONNECTOR.length);
+        next = next.filter((k) => !k.startsWith(`tool:${id}:`));
+      }
+      return [...next, item.key];
+    });
+    setMention(null);
+    const caret = mention.start;
+    requestAnimationFrame(() => {
+      const el = textareaEl.current;
+      if (el) {
+        el.focus();
+        el.setSelectionRange(caret, caret);
+      }
+    });
+  };
+
+  const handleTextKeyDown = (e) => {
+    if (!mention) return;
+    const choosable = items.filter((i) => i.kind !== "note");
+    if (e.key === "Escape") {
+      e.preventDefault();
+      setMention(null);
+    } else if (e.key === "ArrowDown" && choosable.length) {
+      e.preventDefault();
+      setMentionIndex((i) => (i + 1) % items.length);
+    } else if (e.key === "ArrowUp" && choosable.length) {
+      e.preventDefault();
+      setMentionIndex((i) => (i - 1 + items.length) % items.length);
+    } else if ((e.key === "Enter" || e.key === "Tab") && !e.shiftKey && !e.nativeEvent?.isComposing && choosable.length) {
+      e.preventDefault();
+      pick(items[mentionIndex] || choosable[0]);
+    }
+  };
+
+  const removePick = (key) => setPicks((current) => current.filter((k) => k !== key));
 
   // The partial answer stays in the chat, so the prompt isn't put back.
   const handleStop = () => {
@@ -248,6 +338,17 @@ const MessageInput = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
       >
+        {mention && (
+          <MentionMenu
+            trigger={mention.trigger}
+            items={items}
+            activeIndex={mentionIndex}
+            loading={pickLoading}
+            onPick={pick}
+            onHover={setMentionIndex}
+          />
+        )}
+
         {/* Pending attachment previews — shown before sending */}
         {pendingAttachments.length > 0 && (
           <div className="flex flex-wrap gap-2.5 mx-1 mt-1.5 mb-1">
@@ -265,10 +366,17 @@ const MessageInput = ({
           aria-label="Message"
           placeholder={isDragging ? "Drop document here..." : placeholder}
           disabled={inputDisabled}
+          onSelect={handleSelect}
+          onKeyDown={handleTextKeyDown}
+          onBlur={() => setMention(null)}
+          aria-autocomplete="list"
+          aria-expanded={!!mention}
+          aria-controls={mention ? "mention-menu" : undefined}
+          aria-activedescendant={mention && items[mentionIndex]?.kind !== "note" ? `mention-${mentionIndex}` : undefined}
         />
 
         <PromptInputActions className="flex items-center justify-between gap-2 px-1 pb-1">
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
             {/* Plus Menu (Attachments / Tools) */}
             <div className="relative">
               <PromptInputAction tooltip="Add">
@@ -372,6 +480,30 @@ const MessageInput = ({
                 </div>
               );
             })}
+            {/* @ and / picks */}
+            {picks.map((key) => {
+              const Icon = key.startsWith(SKILL) ? Sparkles : key.startsWith(CONNECTOR) ? Plug : Wrench;
+              const label = pickLabel(key);
+              return (
+                <div
+                  key={key}
+                  title={label}
+                  className="flex min-w-0 items-center gap-1.5 rounded-[20px] border border-gray-500/40 bg-gray-600/20 pl-2.5 pr-1.5 py-1.5 text-sm text-gray-200"
+                >
+                  <Icon size={14} className="shrink-0" />
+                  <span className="leading-none truncate max-w-[10rem]">{label}</span>
+                  <button
+                    type="button"
+                    onClick={() => removePick(key)}
+                    aria-label={`Remove ${label}`}
+                    title="Remove"
+                    className="flex items-center justify-center w-5 h-5 rounded-md text-gray-400 hover:text-gray-100 hover:bg-gray-500/30 transition-colors"
+                  >
+                    <X size={13} />
+                  </button>
+                </div>
+              );
+            })}
           </div>
 
           {/* Model menu, then Send / Stop — same as the Code page */}
@@ -411,6 +543,7 @@ const MessageInput = ({
         ) : (
           <span>
             {SEND_HINT}
+            <span className="hidden sm:inline"> • @ for apps and tools, / for skills</span>
             {/* Dropping files is a desktop gesture: keep the mobile hint to one line */}
             <span className="hidden sm:inline"> • Drag & drop documents (PDF, MD, TXT) to upload</span>
           </span>

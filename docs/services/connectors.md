@@ -50,6 +50,11 @@ Each MCP tool becomes a chat tool named `server__tool`.
   that isn't from a live chat counts as no. In chat the question is shown as
   the shared approval card (Allow / Deny, with the tool arguments).
 
+In the message box, **@** lists these connectors and their tools
+(`GET /api/connectors/tools`, `mcp_tools.tool_index()`, with the same tool
+names the model sees) so the user can point a message at an app or a tool;
+see [chat](chat.md#-and--in-the-message-box).
+
 The card on the settings page shows "Connected · n tools" or the reason it
 couldn't connect (`/api/connectors` includes the chat status).
 
@@ -61,7 +66,7 @@ tool.
 
 ## API
 
-`GET/POST /api/connectors`, `GET /connectors/catalog`,
+`GET/POST /api/connectors`, `GET /connectors/tools` (on for chat, with their tools), `GET /connectors/catalog`,
 `POST /connectors/catalog/{id}`, `POST /connectors/import`,
 `PUT/DELETE /connectors/{id}`, `POST /connectors/oauth/start`,
 `POST /connectors/oauth/device/{flow}`, `GET /connectors/oauth/callback`

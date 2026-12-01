@@ -68,6 +68,12 @@ def list_connectors():
     return {"connectors": items}
 
 
+@connectors_router.get("/tools")
+def chat_tool_index():
+    """Connectors that are on for chat and their tools (the message box's @ menu)."""
+    return {"connectors": mcp_tools.tool_index()}
+
+
 @connectors_router.get("/catalog")
 def catalog():
     return {"catalog": connectors.catalog()}

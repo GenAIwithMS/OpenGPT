@@ -71,6 +71,24 @@ class McpToolsTests(unittest.TestCase):
         self.assertTrue(tools["notes__add_note"].description.startswith("[notes] Save a new note"))
         self.assertEqual(mcp_tools.status()[self.connector["id"]], {"connected": True, "tools": 2, "error": None})
 
+    def test_tool_index_for_the_at_menu(self):
+        [conn] = mcp_tools.tool_index()
+        self.assertEqual((conn["id"], conn["title"], conn["connected"]), (self.connector["id"], "notes", True))
+        names = {t["tool"]: t["name"] for t in conn["tools"]}
+        # The same names the model sees.
+        self.assertEqual(names, {"list_notes": "notes__list_notes", "add_note": "notes__add_note"})
+        self.assertEqual(set(names.values()), set(self.tools()))
+
+    def test_tool_index_route(self):
+        from fastapi import FastAPI
+        from fastapi.testclient import TestClient
+        from app.router import connectors as routes
+        app = FastAPI()
+        app.include_router(routes.connectors_router, prefix="/api")
+        data = TestClient(app).get("/api/connectors/tools").json()
+        self.assertEqual(data["connectors"][0]["id"], self.connector["id"])
+        self.assertEqual(len(data["connectors"][0]["tools"]), 2)
+
     def test_read_only_tool_runs_without_asking(self):
         events, result = _run_tool_call(self.tools()["notes__list_notes"], {})
         self.assertEqual(events, [])

@@ -319,6 +319,8 @@ export const settingsService = {
 export const connectorsService = {
   list: async () => (await api.get('/connectors')).data.connectors,
   catalog: async () => (await api.get('/connectors/catalog')).data.catalog,
+  // Connectors on for chat and their tools: [{id, name, title, connected, error, tools: [{name, tool, title, description}]}]
+  chatTools: async () => (await api.get('/connectors/tools')).data.connectors,
   // {name, kind: 'local'|'remote', command?, url?, env?, headers?}
   create: async (body) => (await api.post('/connectors', body)).data,
   addFromCatalog: async (id, values = {}) => (await api.post(`/connectors/catalog/${enc(id)}`, { values })).data,

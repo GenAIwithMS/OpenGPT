@@ -27,7 +27,9 @@ this repository. Which skills are on is stored in `app_settings` (key
 
 - **Chat**: the system prompt lists enabled skills (name and description);
   the model calls the `Skill` tool to read one's instructions, or one of its
-  files. Scripts can't run in chat.
+  files. Scripts can't run in chat. Typing **/** in the message box picks a
+  skill for that message; its SKILL.md then goes straight into the system
+  prompt (see [chat](chat.md#-and--in-the-message-box)).
 - **Coding agent**: its config gets `skills.paths` (the enabled folders). The
   agent's own discovery of `~/.claude` and `~/.agents` is turned off, so it
   loads exactly the skills that are on. Changes restart it.
