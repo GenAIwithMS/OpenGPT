@@ -11,6 +11,9 @@ import {
   X,
   Check,
 } from "lucide-react";
+import MentionMenu from "./MentionMenu";
+import PickChip from "./PickChip";
+import useMentions from "../hooks/useMentions";
 import AttachmentCard from "./AttachmentCard";
 import { SEND_HINT } from "../lib/preferences";
 import { PromptInput, PromptInputTextarea, PromptInputActions, PromptInputAction } from "./ui/prompt-input";
@@ -19,11 +22,14 @@ import ModelPicker from "./ModelPicker";
 /**
  * The chat message box: text, attachments, the + menu (attach a file, web
  * search, blogs, deep research), the model menu and Send / Stop. Enter sends,
- * Shift+Enter adds a line; files can also be dropped on it.
+ * Shift+Enter adds a line; files can also be dropped on it. Typing @ picks a
+ * connected app or one of its tools, / picks a skill (see lib/mentions); the
+ * picks are sent in the tools list.
  *
  * @param {object} props
  * @param {(text: string, tools: string[], attachments: object[]) => (void|Promise)} props.onSendMessage
- *   Send the text with the tools picked in the + menu (e.g. `['search']`).
+ *   Send the text with the tools picked in the + menu (e.g. `['search']`) and the
+ *   @ and / picks (e.g. `['skill:pdf', 'connector:<id>']`).
  * @param {(file: File) => void} props.onAddAttachment  A file was picked or dropped.
  * @param {(id: string) => void} props.onRemoveAttachment
  * @param {() => void} props.onStop  Stop the reply being written.
@@ -51,6 +57,9 @@ const MessageInput = ({
   const plusButtonRef = useRef(null);
   const menuRef = useRef(null);
   const menuItemsRef = useRef([]);
+  // @ and / picks: keys like "skill:pdf" (lib/mentions).
+  const mentions = useMentions(message, setMessage);
+  const { picks, setPicks } = mentions;
 
   const inputDisabled = uploadingAttachment;
   const showStop = disabled && !uploadingAttachment;
@@ -136,19 +145,24 @@ const MessageInput = ({
     if (message.trim() && !disabled) {
       const sentText = message;
       const sentTools = selectedTools;
-      const result = onSendMessage(sentText, sentTools, pendingAttachments);
+      const sentPicks = picks;
+      const result = onSendMessage(sentText, [...sentTools, ...sentPicks], pendingAttachments);
       setMessage("");
       setSelectedTools([]);
+      setPicks([]);
+      mentions.close();
       // Not sent (e.g. the upload failed): give the prompt back for a retry,
       // unless the user already started typing something new.
       Promise.resolve(result).then((sent) => {
         if (sent === false) {
           setMessage((current) => current || sentText);
           setSelectedTools((current) => (current.length ? current : sentTools));
+          setPicks((current) => (current.length ? current : sentPicks));
         }
       });
     }
   };
+
 
   // The partial answer stays in the chat, so the prompt isn't put back.
   const handleStop = () => {
@@ -248,6 +262,8 @@ const MessageInput = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
       >
+        {mentions.menuProps && <MentionMenu {...mentions.menuProps} />}
+
         {/* Pending attachment previews — shown before sending */}
         {pendingAttachments.length > 0 && (
           <div className="flex flex-wrap gap-2.5 mx-1 mt-1.5 mb-1">
@@ -265,10 +281,11 @@ const MessageInput = ({
           aria-label="Message"
           placeholder={isDragging ? "Drop document here..." : placeholder}
           disabled={inputDisabled}
+          {...mentions.textareaProps}
         />
 
         <PromptInputActions className="flex items-center justify-between gap-2 px-1 pb-1">
-          <div className="flex items-center gap-1">
+          <div className="flex min-w-0 flex-wrap items-center gap-1">
             {/* Plus Menu (Attachments / Tools) */}
             <div className="relative">
               <PromptInputAction tooltip="Add">
@@ -372,6 +389,10 @@ const MessageInput = ({
                 </div>
               );
             })}
+            {/* @ and / picks */}
+            {picks.map((key) => (
+              <PickChip key={key} pickKey={key} onRemove={() => mentions.removePick(key)} />
+            ))}
           </div>
 
           {/* Model menu, then Send / Stop — same as the Code page */}
@@ -411,6 +432,7 @@ const MessageInput = ({
         ) : (
           <span>
             {SEND_HINT}
+            <span className="hidden sm:inline"> • @ for apps and tools, / for skills</span>
             {/* Dropping files is a desktop gesture: keep the mobile hint to one line */}
             <span className="hidden sm:inline"> • Drag & drop documents (PDF, MD, TXT) to upload</span>
           </span>

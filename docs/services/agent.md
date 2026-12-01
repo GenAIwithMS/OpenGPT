@@ -132,6 +132,18 @@ daylight saving changes.
 - On the Agent page, the start screen lists schedules (run now, pause,
   edit, delete); a session's **Schedule** button schedules its task.
 
+## @ and / in the task box
+
+The Agent page's input has the same **@** (connected apps and their tools)
+and **/** (skills) menus as chat (see [chat](chat.md#-and--in-the-message-box)).
+The picks go with the task (`POST /api/agent/sessions {task, picks}`) or an
+instruction (`POST .../continue {message, picks}`; an instruction can be
+only picks). They are saved on the `task` or `instruction` event (shown as
+chips) and their prompt text (`picks.text()`, with a picked skill's
+SKILL.md) is added to that human message, so they stay in the session's
+conversation for every later step. A schedule made from a session's
+**Schedule** button copies only the task text, not its picks.
+
 ## Events
 
 What the page shows, in order (`agent_events`, numbered per session):
@@ -159,7 +171,7 @@ every 1.5 seconds while the session works, and every 5 seconds otherwise.
 | Route | Does |
 |---|---|
 | `GET /api/agent/sessions` | All sessions, latest activity first |
-| `POST /api/agent/sessions` | Start `{task}` |
+| `POST /api/agent/sessions` | Start `{task, picks?}` (@ and / picks) |
 | `GET /api/agent/sessions/{id}?after=N` | The session and its events after event N |
 | `PUT /api/agent/sessions/{id}` | Rename `{title}` |
 | `POST /api/agent/sessions/{id}/answer` | Answer its question `{text}` |
@@ -170,7 +182,7 @@ every 1.5 seconds while the session works, and every 5 seconds otherwise.
 | `GET/PUT /api/browser/options` | `{show_window}`: show the browser in a window |
 | `GET/PUT/DELETE /api/browser/sites` | Websites the agent may use: `{url, access: "read" \| "write"}` |
 | `GET /api/browser/tools`, `DELETE /api/browser/tools/{name}` | Saved website tools |
-| `POST /api/agent/sessions/{id}/continue` | Go on; optional `{message}` adds an instruction |
+| `POST /api/agent/sessions/{id}/continue` | Go on; optional `{message, picks}` adds an instruction |
 | `DELETE /api/agent/sessions/{id}` | Delete it, its events and its checkpoint (not while running) |
 | `GET/POST /api/agent/schedules` | List, or create `{task, title?, repeat, time, date, days (Monday is 0), cron, timezone}` |
 | `PUT/DELETE /api/agent/schedules/{id}` | Change any field (`enabled` pauses), or delete |

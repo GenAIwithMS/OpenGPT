@@ -15,13 +15,16 @@ from langchain_core.messages import HumanMessage
 
 from app.exceptions import ValidationError
 from app.services.agent import graph as agent_graph
+from app.services import picks as message_picks
 from app.services.agent import browser, runner, store
 
 MAX_ANSWER_CHARS = 4000
 
 
-def create(task: str, schedule_id: Optional[str] = None, title: Optional[str] = None) -> dict:
-    session = store.create(task, schedule_id=schedule_id, title=title)
+def create(task: str, schedule_id: Optional[str] = None, title: Optional[str] = None,
+           picks: Optional[list] = None) -> dict:
+    """Start a task; ``picks`` are the @ and / picks (see app/services/picks.py)."""
+    session = store.create(task, schedule_id=schedule_id, title=title, picks=message_picks.clean(picks))
     runner.submit(session["id"])
     return session
 
@@ -90,13 +93,15 @@ def stop(session_id: str) -> dict:
     return store.get(session["id"])
 
 
-def continue_(session_id: str, message: Optional[str] = None) -> dict:
-    """Go on after a stop, a limit, a failure or a restart; with ``message``,
-    also give the agent a new instruction (also after it finished)."""
+def continue_(session_id: str, message: Optional[str] = None, picks: Optional[list] = None) -> dict:
+    """Go on after a stop, a limit, a failure or a restart; with ``message``
+    (and/or @ and / ``picks``), also give the agent a new instruction (also
+    after it finished)."""
     session = store.get(session_id)
     if session["status"] in ("queued", "running"):
         raise ValidationError("The session is already working.")
     message = str(message or "").strip()[:store.MAX_TASK_CHARS]
+    picks = message_picks.clean(picks)
     if session["status"] == "waiting":
         raise ValidationError("The session is waiting for you: answer it first.")
 
@@ -108,9 +113,11 @@ def continue_(session_id: str, message: Optional[str] = None) -> dict:
         store.add_event(session["id"], pause["kind"], pause)
         return store.get(session["id"])
 
-    if message:
-        store.add_event(session["id"], "instruction", {"text": message})
-        run_input = {"messages": [HumanMessage(content=message)],
+    if message or picks:
+        store.add_event(session["id"], "instruction", {"text": message, "picks": picks} if picks else {"text": message})
+        chosen = message_picks.text(picks, scope="instruction")
+        content = "\n\n".join(part for part in (message, chosen) if part)
+        run_input = {"messages": [HumanMessage(content=content)],
                      "thread_id": agent_graph.thread_id(session["id"])}
     elif state is not None and not state.next:
         raise ValidationError("The session has finished. Add an instruction to continue.")

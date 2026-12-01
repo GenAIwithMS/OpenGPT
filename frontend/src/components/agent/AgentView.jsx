@@ -9,6 +9,7 @@ import {
 import { agentService, browserService } from '../../services/api';
 import { markdownComponents } from '../MessageList';
 import BrowserInputCard from './BrowserInputCard';
+import { PickChips } from '../PickChip';
 import AgentInput from './AgentInput';
 import ApprovalQuestions from '../ApprovalCard';
 import { ScheduleDialog, SchedulesList } from './Schedules';
@@ -58,17 +59,19 @@ const NewTask = ({ onCreated }) => {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
-  const start = async (e, text = task) => {
+  const start = async (e, text = task, picks = []) => {
     e?.preventDefault();
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy) return false;
     setBusy(true);
     setError(null);
     try {
-      const session = await agentService.create(text.trim());
+      const session = await agentService.create(text.trim(), picks);
       onCreated(session.id);
+      return true;
     } catch (err) {
       setError(err.message);
       setBusy(false);
+      return false;
     }
   };
 
@@ -86,7 +89,7 @@ const NewTask = ({ onCreated }) => {
         </div>
         <AgentInput text={task} onTextChange={setTask} busy={busy} autoFocus
           placeholder="Describe the task. Say what you want at the end, e.g. a summary, a draft or a list."
-          onSend={async (text) => { setTask(text); await start(null, text); }} />
+          onSend={(text, picks) => { setTask(text); return start(null, text, picks); }} />
         {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
         {browser && !browser.available && (
           <p className="mt-3 text-xs text-gray-500">
@@ -110,11 +113,12 @@ const NewTask = ({ onCreated }) => {
 
 // ---------------------------------------------------------------- timeline pieces
 
-const UserBubble = ({ label, text }) => (
-  <div className="flex justify-end">
+const UserBubble = ({ label, text, picks }) => (
+  <div className="flex flex-col items-end gap-1">
+    <PickChips picks={picks} />
     <div className="max-w-[85%] rounded-2xl bg-[#3a3b44] px-4 py-2.5 text-sm text-gray-100">
       {label && <p className="mb-0.5 text-xs text-gray-400">{label}</p>}
-      <p className="whitespace-pre-wrap break-words">{text}</p>
+      {text && <p className="whitespace-pre-wrap break-words">{text}</p>}
     </div>
   </div>
 );
@@ -273,8 +277,8 @@ function buildTimeline(events, session) {
   let plan = null;
   for (const e of events) {
     const d = e.data || {};
-    if (e.type === 'task') items.push({ key: e.seq, kind: 'user', label: 'Task', text: d.text });
-    else if (e.type === 'instruction') items.push({ key: e.seq, kind: 'user', label: 'Instruction', text: d.text });
+    if (e.type === 'task') items.push({ key: e.seq, kind: 'user', label: 'Task', text: d.text, picks: d.picks });
+    else if (e.type === 'instruction') items.push({ key: e.seq, kind: 'user', label: 'Instruction', text: d.text, picks: d.picks });
     else if (e.type === 'plan') plan = d;
     else if (e.type === 'message') items.push({ key: e.seq, kind: 'message', text: d.text });
     else if (e.type === 'tool_call') {
@@ -416,7 +420,7 @@ const Session = ({ sessionId, onChanged }) => {
         <div className="mx-auto w-full max-w-3xl space-y-3 px-4 py-6">
           {plan && <Plan plan={plan} />}
           {items.map((item) => {
-            if (item.kind === 'user') return <UserBubble key={item.key} label={item.label} text={item.text} />;
+            if (item.kind === 'user') return <UserBubble key={item.key} label={item.label} text={item.text} picks={item.picks} />;
             if (item.kind === 'message') return <div key={item.key} className="text-gray-200"><Markdown>{item.text}</Markdown></div>;
             if (item.kind === 'tool') return <ToolStep key={item.key} call={item.call} result={item.result} />;
             if (item.kind === 'question') return <QuestionCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
@@ -457,7 +461,7 @@ const Session = ({ sessionId, onChanged }) => {
               allowEmpty={canContinue}
               emptyLabel="Continue"
               placeholder={session.status === 'done' ? 'Ask for more, e.g. "Now draft an email about it"' : 'Add an instruction, or continue'}
-              onSend={(text) => act(() => agentService.continue(sessionId, text || null))}
+              onSend={(text, picks) => act(() => agentService.continue(sessionId, text || null, picks))}
             />
           )}
         </div>

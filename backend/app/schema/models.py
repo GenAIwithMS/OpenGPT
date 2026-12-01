@@ -1,16 +1,19 @@
 import os
 
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any, Literal
+from typing import Annotated, Optional, List, Dict, Any, Literal
 
 # Size limits for request bodies, so one request can't send megabytes of text
 # to the model (cost) or the database. Override with env vars if needed.
 MAX_MESSAGE_CHARS = int(os.getenv("MAX_MESSAGE_CHARS", "20000"))
 MAX_REPORT_CHARS = int(os.getenv("MAX_REPORT_CHARS", "200000"))
-MAX_TOOLS = 5
+MAX_TOOLS = 12   # search/blogs/deep_research and the message box's @ and / picks
+MAX_TOOL_CHARS = 200
+
+ToolName = Field(max_length=MAX_TOOL_CHARS)
 ID_MAX_CHARS = 64  # UUIDs are 36 characters
 
-ToolList = Optional[List[str]]
+ToolList = Optional[List[Annotated[str, ToolName]]]
 
 
 class ChatRequest(BaseModel):

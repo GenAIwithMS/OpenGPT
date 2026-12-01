@@ -21,6 +21,10 @@ close the page while it works.
 4. **Stop** at any time. After a stop, a limit or a restart, **Continue**
    goes on. When it's done, type an instruction to give it more to do.
 
+In the task box, type **@** to point the task at a connected app or one of
+its tools, or **/** to use a skill; they show as chips and the agent follows
+them for the whole session.
+
 Choose its model in Settings > Models (**Agent**). It needs a model that calls
 tools well.
 

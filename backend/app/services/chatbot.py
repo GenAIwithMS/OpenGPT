@@ -14,6 +14,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from app.tools import Search, Weather, Calculator, Stock_price
 from app.services.rag import retrieve_from_document, has_document as has_files
 from app.services import knowledge, mcp_tools, memory, projects, skills
+from app.services.picks import text as picks_text
 from app.services.knowledge import Knowledge
 from app.services.personalization import profile_text
 from app.services.citations import renumber_sources
@@ -249,6 +250,11 @@ def chat_node(state: Chatstate, config=None):
             "the question is about those apps. Tools that change something ask the user "
             "first; if the user declines, don't try again."
         )
+
+    # The message box's @ (connectors, tools) and / (skills) picks.
+    picked_text = picks_text(state.get("tools") or [])
+    if picked_text:
+        system_text += "\n\n" + picked_text
 
     messages = [SystemMessage(content=system_text)] + messages
     messages = close_dangling_tool_calls(list(messages))

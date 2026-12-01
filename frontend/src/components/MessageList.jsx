@@ -5,6 +5,7 @@ import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import { Link } from 'react-router-dom';
 import { Loader2, Copy, Check, ThumbsUp, ThumbsDown, RotateCcw, Pencil, BookmarkCheck } from 'lucide-react';
+import { PickChips } from './PickChip';
 import { OPEN_SETTINGS_EVENT } from './ModelPicker';
 import AttachmentCard from './AttachmentCard';
 import ThinkingIndicator from './ThinkingIndicator';
@@ -615,6 +616,7 @@ const MessageItem = memo(function MessageItem({
                 ))}
               </div>
             )}
+            <PickChips picks={message.tools} />
             <div className="px-4 py-3 rounded-2xl bg-[#2a2b32] text-gray-100">
               {bubbleInner}
             </div>

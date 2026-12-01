@@ -78,6 +78,7 @@ OpenGPT is an open-source chat assistant built with LangGraph. It has a FastAPI 
 - **Coding agent** (the Code page): works in a project folder, reads and edits code and runs commands, with live progress. It asks before editing files or running commands and shows the diff first ([Coding agent](#coding-agent))
 - **Connectors (MCP)**: add GitHub, Notion, Linear and other MCP servers by signing in, or your own by command, URL or JSON; chat and the coding agent can use their tools, and anything that changes data asks first
 - **Skills**: reusable instructions (SKILL.md) that chat and the coding agent load when a task fits; built-in ones, an Explore catalog, or create, upload and import from GitHub
+- **@ and / in the message box**: type `@` to point a message (or an agent task) at a connected app or one of its tools, `/` to use a skill
 - **Personalization and knowledge base**: your profile and custom instructions, plus documents every chat can search
 - **Memory**: the assistant remembers facts you share across chats, and can search your past chats when you refer to them
 - **Projects**: group chats with shared instructions and files that every chat in the project uses; pin, share, rename and move chats between projects from the sidebar ([Projects](#projects))

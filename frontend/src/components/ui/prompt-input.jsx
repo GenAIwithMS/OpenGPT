@@ -126,13 +126,16 @@ function PromptInputTextarea({
   }
 
   const handleKeyDown = (e) => {
+    // The caller's handler runs first: it can take the key (an open menu
+    // uses Enter to pick) by calling preventDefault().
+    onKeyDown?.(e)
+    if (e.defaultPrevented) return
     // Enter sends, Shift+Enter makes a new line; Enter while an IME is
     // composing confirms the text, it doesn't send.
     if (isSendKey(e)) {
       e.preventDefault()
       onSubmit?.()
     }
-    onKeyDown?.(e)
   }
 
   return (

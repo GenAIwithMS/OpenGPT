@@ -321,7 +321,8 @@ class ChatService:
 
         seen_tool_calls = set()
         input_messages = (
-            [HumanMessage(content=human_message)] if human_message is not None else []
+            [HumanMessage(content=human_message, additional_kwargs={"tools": list(tools)} if tools else {})]
+            if human_message is not None else []
         )
 
         # Streamed text holds the final answer and, for reasoning models, the
