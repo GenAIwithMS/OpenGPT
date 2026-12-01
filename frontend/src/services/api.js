@@ -260,7 +260,8 @@ export const agentService = {
   list: async () => (await api.get('/agent/sessions')).data.sessions,
   // The session and its events after `after` (an event's seq).
   get: async (id, after = 0) => (await api.get(`/agent/sessions/${enc(id)}`, { params: { after } })).data,
-  create: async (task) => (await api.post('/agent/sessions', { task })).data,
+  // picks: the @ and / picks (lib/mentions), e.g. ['skill:pdf']
+  create: async (task, picks = []) => (await api.post('/agent/sessions', { task, picks: picks.length ? picks : undefined })).data,
   rename: async (id, title) => (await api.put(`/agent/sessions/${enc(id)}`, { title })).data,
   answer: async (id, text) => (await api.post(`/agent/sessions/${enc(id)}/answer`, { text })).data,
   decide: async (id, decision) => (await api.post(`/agent/sessions/${enc(id)}/approval`, { decision })).data,
@@ -269,7 +270,8 @@ export const agentService = {
     await api.post(`/agent/sessions/${enc(id)}/browser-input`, { request_id: requestId, answers });
   },
   stop: async (id) => (await api.post(`/agent/sessions/${enc(id)}/stop`)).data,
-  continue: async (id, message = null) => (await api.post(`/agent/sessions/${enc(id)}/continue`, { message })).data,
+  continue: async (id, message = null, picks = []) =>
+    (await api.post(`/agent/sessions/${enc(id)}/continue`, { message, picks: picks.length ? picks : undefined })).data,
   remove: async (id) => { await api.delete(`/agent/sessions/${enc(id)}`); },
   // Scheduled tasks: {task, title?, repeat: once|daily|weekly|cron, time, date, days, cron, timezone, enabled}
   schedules: async () => (await api.get('/agent/schedules')).data.schedules,

@@ -24,6 +24,7 @@ from langgraph.types import Command
 from app.error_handlers import log_error, public_error
 from app.exceptions import NotFoundError
 from app.services.agent import graph as agent_graph
+from app.services import picks
 from app.services.agent import store
 
 logger = logging.getLogger(__name__)
@@ -202,6 +203,9 @@ def run(session_id: str, run_input: Any = None) -> None:
         existing = graph.get_state(cfg)
         if not existing.values.get("messages"):
             task = session["task"]
+            chosen = picks.text(store.task_picks(session_id), scope="task")
+            if chosen:
+                task += "\n\n" + chosen
             if session.get("schedule_id"):
                 task += SCHEDULED_NOTE
             run_input = {"messages": [HumanMessage(content=task)], "thread_id": thread}

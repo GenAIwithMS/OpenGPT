@@ -14,6 +14,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from app.tools import Search, Weather, Calculator, Stock_price
 from app.services.rag import retrieve_from_document, has_document as has_files
 from app.services import knowledge, mcp_tools, memory, projects, skills
+from app.services.picks import text as picks_text
 from app.services.knowledge import Knowledge
 from app.services.personalization import profile_text
 from app.services.citations import renumber_sources
@@ -271,51 +272,6 @@ def chat_node(state: Chatstate, config=None):
     if response is not None:
         update["messages"] = [response]
     return update
-
-
-SKILL_PICK, CONNECTOR_PICK, TOOL_PICK = "skill:", "connector:", "tool:"
-
-
-def picks_text(picks: list) -> str:
-    """Prompt text for what the user picked in the message box for this message:
-    ``skill:<name>`` (its instructions are included), ``connector:<id>`` or
-    ``tool:<connector id>:<tool>``. "" when nothing was picked."""
-    skill_names = [p[len(SKILL_PICK):] for p in picks if p.startswith(SKILL_PICK)]
-    connector_ids = [p[len(CONNECTOR_PICK):] for p in picks if p.startswith(CONNECTOR_PICK)]
-    tool_picks = [p[len(TOOL_PICK):].split(":", 1) for p in picks if p.startswith(TOOL_PICK)]
-    tool_picks = [t for t in tool_picks if len(t) == 2]
-    parts = []
-
-    for name in dict.fromkeys(skill_names):
-        text = skills.read(name)
-        if text.startswith("No enabled skill named"):
-            parts.append(f"The user picked the skill {name!r}, but it is not available (removed or turned off). Say so.")
-        else:
-            parts.append(f"The user picked the skill {name!r} for this message. Follow it:\n<skill name={name!r}>\n{text}\n</skill>")
-
-    if connector_ids or tool_picks:
-        index = {c["id"]: c for c in mcp_tools.tool_index()}
-        for cid in dict.fromkeys(connector_ids):
-            conn = index.get(cid)
-            if conn is None:
-                parts.append("The user picked a connected app that is no longer on for chat. Say so.")
-            elif not conn["connected"]:
-                parts.append(f"The user picked {conn['title']}, but it isn't connected right now. Say so.")
-            else:
-                parts.append(f"The user picked {conn['title']} for this message: use its tools "
-                             f"(named {conn['name']}__...) to answer.")
-        for cid, tool in dict.fromkeys(map(tuple, tool_picks)):
-            conn = index.get(cid)
-            found = next((t for t in conn["tools"] if t["tool"] == tool), None) if conn else None
-            if found is None:
-                parts.append(f"The user picked the tool {tool!r}, but it isn't available right now. Say so.")
-            else:
-                parts.append(f"The user picked the tool {found['name']} ({conn['title']}: {found['title']}) "
-                             "for this message: call it to answer.")
-
-    if not parts:
-        return ""
-    return "What the user picked in the message box (it takes priority for this message):\n\n" + "\n\n".join(parts)
 
 
 # Create tool node

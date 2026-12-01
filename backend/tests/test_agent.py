@@ -227,6 +227,27 @@ class RunTests(AgentTestCase):
         self.assertEqual(again["result"], "Did more.")
         self.assertIn("instruction", self.types(session["id"]))
 
+    def test_picks_go_to_the_model_and_the_events(self):
+        from app.services import picks as message_picks
+        read = lambda name, file=None: f"Instructions of {name}."  # noqa: E731
+        runner.model = Scripted(AIMessage(content="Done."), AIMessage(content="More."))
+        with mock.patch.object(message_picks.skills, "read", read):
+            session = agent.create("Review this", picks=["skill:code-review", "search", "skill:code-review"])
+            self.run_next()
+            first = runner.model.seen[0]
+            self.assertIn("Instructions of code-review.", first[-1].content)
+            self.assertTrue(first[-1].content.startswith("Review this"))
+            self.assertEqual(store.events(session["id"])[0]["data"],
+                             {"text": "Review this", "picks": ["skill:code-review"]})
+
+            agent.continue_(session["id"], None, picks=["skill:debugging"])
+            self.run_next()
+            last = runner.model.seen[-1][-1]
+            self.assertIn("Instructions of debugging.", last.content)
+            self.assertIn("for this instruction", last.content)
+        instruction = [e for e in store.events(session["id"]) if e["type"] == "instruction"][0]
+        self.assertEqual(instruction["data"], {"text": "", "picks": ["skill:debugging"]})
+
     def test_stop_while_waiting_and_continue_shows_the_question_again(self):
         runner.model = Scripted(AIMessage(content="", tool_calls=[call("Ask_user", {"question": "Sure?"})]))
         session = agent.create("Ask me")

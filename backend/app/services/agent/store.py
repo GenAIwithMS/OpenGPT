@@ -62,7 +62,8 @@ def title_from_task(task: str) -> str:
     return first if len(first) <= 80 else first[:77].rstrip() + "..."
 
 
-def create(task: str, schedule_id: Optional[str] = None, title: Optional[str] = None) -> dict:
+def create(task: str, schedule_id: Optional[str] = None, title: Optional[str] = None,
+           picks: Optional[list] = None) -> dict:
     task = str(task or "").strip()
     if not task:
         raise ValidationError("Task: describe what the agent should do")
@@ -73,7 +74,7 @@ def create(task: str, schedule_id: Optional[str] = None, title: Optional[str] = 
         db.add(AgentSession(id=session_id, title=clean_title(title) if title else title_from_task(task),
                             task=task, status="queued", schedule_id=schedule_id))
         db.commit()
-    add_event(session_id, "task", {"text": task})
+    add_event(session_id, "task", {"text": task, "picks": picks} if picks else {"text": task})
     return get(session_id)
 
 
@@ -84,6 +85,15 @@ def get(session_id: str) -> dict:
         if not row:
             raise NotFoundError("Agent session not found")
         return _info(row)
+
+
+def task_picks(session_id: str) -> list:
+    """The @ and / picks the task was started with (on its "task" event)."""
+    with _session() as db:
+        row = (db.query(AgentEvent.data).filter_by(session_id=session_id, type="task")
+               .order_by(AgentEvent.seq).first())
+    data = json.loads(row[0]) if row and row[0] else {}
+    return list(data.get("picks") or [])
 
 
 def list_sessions() -> list[dict]:

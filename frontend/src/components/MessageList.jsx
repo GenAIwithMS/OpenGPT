@@ -4,8 +4,8 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize from 'rehype-sanitize';
 import { Link } from 'react-router-dom';
-import { Loader2, Copy, Check, ThumbsUp, ThumbsDown, RotateCcw, Pencil, BookmarkCheck, Plug, Wrench, Sparkles } from 'lucide-react';
-import { isPick, loadPickable, pickable, pickLabel, SKILL, CONNECTOR } from '../lib/mentions';
+import { Loader2, Copy, Check, ThumbsUp, ThumbsDown, RotateCcw, Pencil, BookmarkCheck } from 'lucide-react';
+import { PickChips } from './PickChip';
 import { OPEN_SETTINGS_EVENT } from './ModelPicker';
 import AttachmentCard from './AttachmentCard';
 import ThinkingIndicator from './ThinkingIndicator';
@@ -48,30 +48,6 @@ function nodeToString(node) {
 
 const btnClass =
   'inline-flex items-center justify-center p-1.5 rounded-md text-gray-400 transition-colors hover:bg-white/5 hover:text-gray-200';
-
-/** The @ and / picks a message was sent with (a connected app, a tool, a skill). */
-function PickChips({ tools }) {
-  const picks = (tools || []).filter(isPick);
-  const needsNames = picks.some((k) => !k.startsWith(SKILL)) && !pickable().connectors;
-  const [, setLoaded] = useState(0);
-  useEffect(() => {
-    if (needsNames) loadPickable().then(() => setLoaded((n) => n + 1)).catch(() => {});
-  }, [needsNames]);
-  if (!picks.length) return null;
-  return (
-    <div className="flex flex-wrap justify-end gap-1.5">
-      {picks.map((key) => {
-        const Icon = key.startsWith(SKILL) ? Sparkles : key.startsWith(CONNECTOR) ? Plug : Wrench;
-        return (
-          <span key={key} className="flex items-center gap-1 rounded-full border border-gray-600/60 px-2 py-0.5 text-xs text-gray-300">
-            <Icon size={12} className="shrink-0" />
-            <span className="truncate max-w-[12rem]">{pickLabel(key)}</span>
-          </span>
-        );
-      })}
-    </div>
-  );
-}
 
 function UserActions({ content, onEdit }) {
   const [copied, setCopied] = useState(false);
@@ -640,7 +616,7 @@ const MessageItem = memo(function MessageItem({
                 ))}
               </div>
             )}
-            <PickChips tools={message.tools} />
+            <PickChips picks={message.tools} />
             <div className="px-4 py-3 rounded-2xl bg-[#2a2b32] text-gray-100">
               {bubbleInner}
             </div>

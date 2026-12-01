@@ -10,12 +10,10 @@ import {
   BookOpen,
   X,
   Check,
-  Plug,
-  Wrench,
-  Sparkles,
 } from "lucide-react";
 import MentionMenu from "./MentionMenu";
-import { activeTrigger, loadPickable, menuItems, pickable, pickLabel, SKILL, CONNECTOR } from "../lib/mentions";
+import PickChip from "./PickChip";
+import useMentions from "../hooks/useMentions";
 import AttachmentCard from "./AttachmentCard";
 import { SEND_HINT } from "../lib/preferences";
 import { PromptInput, PromptInputTextarea, PromptInputActions, PromptInputAction } from "./ui/prompt-input";
@@ -60,12 +58,8 @@ const MessageInput = ({
   const menuRef = useRef(null);
   const menuItemsRef = useRef([]);
   // @ and / picks: keys like "skill:pdf" (lib/mentions).
-  const [picks, setPicks] = useState([]);
-  const [mention, setMention] = useState(null);       // {trigger, query, start, caret} while typing one
-  const [mentionIndex, setMentionIndex] = useState(0);
-  const [pickData, setPickData] = useState(pickable());
-  const [pickLoading, setPickLoading] = useState(false);
-  const textareaEl = useRef(null);
+  const mentions = useMentions(message, setMessage);
+  const { picks, setPicks } = mentions;
 
   const inputDisabled = uploadingAttachment;
   const showStop = disabled && !uploadingAttachment;
@@ -156,7 +150,7 @@ const MessageInput = ({
       setMessage("");
       setSelectedTools([]);
       setPicks([]);
-      setMention(null);
+      mentions.close();
       // Not sent (e.g. the upload failed): give the prompt back for a retry,
       // unless the user already started typing something new.
       Promise.resolve(result).then((sent) => {
@@ -169,76 +163,6 @@ const MessageInput = ({
     }
   };
 
-  // ---- @ and / menu
-
-  const items = mention ? menuItems(mention.trigger, mention.query, pickData, picks) : [];
-
-  // Called on every caret move and edit: open, narrow or close the menu.
-  const handleSelect = (e) => {
-    const el = e.target;
-    textareaEl.current = el;
-    const found = el.selectionStart === el.selectionEnd ? activeTrigger(el.value, el.selectionStart) : null;
-    if (!found) {
-      setMention(null);
-      return;
-    }
-    const opening = !mention || mention.trigger !== found.trigger || mention.start !== found.start;
-    setMention({ ...found, caret: el.selectionStart });
-    if (opening) {
-      setMentionIndex(0);
-      setPickLoading(true);
-      loadPickable({ force: true })
-        .then((data) => setPickData({ ...data }))
-        .finally(() => setPickLoading(false));
-    } else if (mention.query !== found.query) {
-      setMentionIndex(0);
-    }
-  };
-
-  const pick = (item) => {
-    if (!item || item.kind === "note" || item.disabled || !mention) return;
-    // Take the typed "@que" out of the text; the pick shows as a chip.
-    const rest = message.slice(0, mention.start) + message.slice(mention.caret);
-    setMessage(rest);
-    setPicks((current) => {
-      let next = current.filter((k) => k !== item.key);
-      // Picking a whole app replaces picks of its single tools.
-      if (item.kind === "connector") {
-        const id = item.key.slice(CONNECTOR.length);
-        next = next.filter((k) => !k.startsWith(`tool:${id}:`));
-      }
-      return [...next, item.key];
-    });
-    setMention(null);
-    const caret = mention.start;
-    requestAnimationFrame(() => {
-      const el = textareaEl.current;
-      if (el) {
-        el.focus();
-        el.setSelectionRange(caret, caret);
-      }
-    });
-  };
-
-  const handleTextKeyDown = (e) => {
-    if (!mention) return;
-    const choosable = items.filter((i) => i.kind !== "note");
-    if (e.key === "Escape") {
-      e.preventDefault();
-      setMention(null);
-    } else if (e.key === "ArrowDown" && choosable.length) {
-      e.preventDefault();
-      setMentionIndex((i) => (i + 1) % items.length);
-    } else if (e.key === "ArrowUp" && choosable.length) {
-      e.preventDefault();
-      setMentionIndex((i) => (i - 1 + items.length) % items.length);
-    } else if ((e.key === "Enter" || e.key === "Tab") && !e.shiftKey && !e.nativeEvent?.isComposing && choosable.length) {
-      e.preventDefault();
-      pick(items[mentionIndex] || choosable[0]);
-    }
-  };
-
-  const removePick = (key) => setPicks((current) => current.filter((k) => k !== key));
 
   // The partial answer stays in the chat, so the prompt isn't put back.
   const handleStop = () => {
@@ -338,16 +262,7 @@ const MessageInput = ({
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
       >
-        {mention && (
-          <MentionMenu
-            trigger={mention.trigger}
-            items={items}
-            activeIndex={mentionIndex}
-            loading={pickLoading}
-            onPick={pick}
-            onHover={setMentionIndex}
-          />
-        )}
+        {mentions.menuProps && <MentionMenu {...mentions.menuProps} />}
 
         {/* Pending attachment previews — shown before sending */}
         {pendingAttachments.length > 0 && (
@@ -366,13 +281,7 @@ const MessageInput = ({
           aria-label="Message"
           placeholder={isDragging ? "Drop document here..." : placeholder}
           disabled={inputDisabled}
-          onSelect={handleSelect}
-          onKeyDown={handleTextKeyDown}
-          onBlur={() => setMention(null)}
-          aria-autocomplete="list"
-          aria-expanded={!!mention}
-          aria-controls={mention ? "mention-menu" : undefined}
-          aria-activedescendant={mention && items[mentionIndex]?.kind !== "note" ? `mention-${mentionIndex}` : undefined}
+          {...mentions.textareaProps}
         />
 
         <PromptInputActions className="flex items-center justify-between gap-2 px-1 pb-1">
@@ -481,29 +390,9 @@ const MessageInput = ({
               );
             })}
             {/* @ and / picks */}
-            {picks.map((key) => {
-              const Icon = key.startsWith(SKILL) ? Sparkles : key.startsWith(CONNECTOR) ? Plug : Wrench;
-              const label = pickLabel(key);
-              return (
-                <div
-                  key={key}
-                  title={label}
-                  className="flex min-w-0 items-center gap-1.5 rounded-[20px] border border-gray-500/40 bg-gray-600/20 pl-2.5 pr-1.5 py-1.5 text-sm text-gray-200"
-                >
-                  <Icon size={14} className="shrink-0" />
-                  <span className="leading-none truncate max-w-[10rem]">{label}</span>
-                  <button
-                    type="button"
-                    onClick={() => removePick(key)}
-                    aria-label={`Remove ${label}`}
-                    title="Remove"
-                    className="flex items-center justify-center w-5 h-5 rounded-md text-gray-400 hover:text-gray-100 hover:bg-gray-500/30 transition-colors"
-                  >
-                    <X size={13} />
-                  </button>
-                </div>
-              );
-            })}
+            {picks.map((key) => (
+              <PickChip key={key} pickKey={key} onRemove={() => mentions.removePick(key)} />
+            ))}
           </div>
 
           {/* Model menu, then Send / Stop — same as the Code page */}

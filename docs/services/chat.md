@@ -64,13 +64,16 @@ message's `tools` list (at most 12 entries, 200 characters each):
 | An app | `connector:<id>` | To use that app's tools (`<name>__...`) |
 | A tool | `tool:<connector id>:<tool>` | To call that tool |
 
-`chatbot.picks_text()` writes that part of the system prompt; a pick that is
+`app/services/picks.py` (`picks.text()`) writes that part of the system prompt; a pick that is
 no longer available (skill turned off, app not connected) is mentioned so the
 model can say so. Picks are saved on the user's message (its `tools`), shown
 as chips above it, and used again by Regenerate and Edit. They don't change
 approvals: a tool that changes something still asks. Picks are ignored for
-Blogs and Deep research. The frontend side is `lib/mentions.js` and
-`components/MentionMenu.jsx`.
+Blogs and Deep research. The frontend side is `lib/mentions.js`,
+`hooks/useMentions.js`, `components/MentionMenu.jsx` and
+`components/PickChip.jsx`; the Agent page's input uses the same menus (see
+[agent](agent.md#-and--in-the-task-box)). While the list is loading, Enter
+waits instead of sending the typed `/que`.
 
 ## Selection actions
 

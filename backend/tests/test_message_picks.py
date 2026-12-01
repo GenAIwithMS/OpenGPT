@@ -10,6 +10,7 @@ from langchain_core.messages import HumanMessage, SystemMessage  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
 
 from app.schema.models import ChatRequest  # noqa: E402
+from app.services import picks  # noqa: E402
 import importlib  # noqa: E402
 
 cb = importlib.import_module("app.services.chatbot")
@@ -27,38 +28,38 @@ def fake_read(name, file=None):
 
 class PicksTextTests(unittest.TestCase):
     def setUp(self):
-        for target, value in ((cb.skills, ("read", fake_read)), (cb.mcp_tools, ("tool_index", lambda: INDEX))):
+        for target, value in ((picks.skills, ("read", fake_read)), (picks.mcp_tools, ("tool_index", lambda: INDEX))):
             patcher = mock.patch.object(target, value[0], value[1])
             patcher.start()
             self.addCleanup(patcher.stop)
 
     def test_nothing_picked(self):
-        self.assertEqual(cb.picks_text([]), "")
-        self.assertEqual(cb.picks_text(["search", "blogs"]), "")
+        self.assertEqual(picks.text([]), "")
+        self.assertEqual(picks.text(["search", "blogs"]), "")
 
     def test_skill_instructions_are_included(self):
-        text = cb.picks_text(["skill:haiku"])
+        text = picks.text(["skill:haiku"])
         self.assertIn("picked the skill 'haiku'", text)
         self.assertIn("Write in haiku.", text)
 
     def test_missing_skill_is_reported(self):
-        self.assertIn("not available", cb.picks_text(["skill:gone"]))
+        self.assertIn("not available", picks.text(["skill:gone"]))
 
     def test_connector_and_tool(self):
-        text = cb.picks_text(["connector:c1", "tool:c1:add_note"])
-        self.assertIn("picked Notes", text)
+        text = picks.text(["connector:c1", "tool:c1:add_note"])
+        self.assertIn("picked Notes for this message", text)
         self.assertIn("notes__", text)
         self.assertIn("notes__add_note (Notes: Add note)", text)
 
     def test_unavailable_connector_and_tool(self):
-        text = cb.picks_text(["connector:c2", "connector:zz", "tool:c1:nope"])
+        text = picks.text(["connector:c2", "connector:zz", "tool:c1:nope"])
         self.assertIn("Mail, but it isn't connected", text)
         self.assertIn("no longer on for chat", text)
         self.assertIn("'nope', but it isn't available", text)
 
     def test_connector_index_only_when_needed(self):
-        with mock.patch.object(cb.mcp_tools, "tool_index") as index:
-            cb.picks_text(["skill:haiku"])
+        with mock.patch.object(picks.mcp_tools, "tool_index") as index:
+            picks.text(["skill:haiku"])
             index.assert_not_called()
 
 
@@ -68,7 +69,7 @@ class ChatNodePicksTests(unittest.TestCase):
         model = _Recorder()
         old, cb.model = cb.model, model
         self.addCleanup(setattr, cb, "model", old)
-        with mock.patch.object(cb.skills, "read", fake_read):
+        with mock.patch.object(picks.skills, "read", fake_read):
             cb.chat_node({"messages": [HumanMessage("hi")], "thread_id": None, "has_document": False,
                           "tools": ["skill:haiku"]})
         system = model.seen[0]
@@ -76,10 +77,21 @@ class ChatNodePicksTests(unittest.TestCase):
         self.assertIn("Write in haiku.", system.content)
 
 
+class AgentPicksTests(unittest.TestCase):
+    def test_scope_is_named(self):
+        with mock.patch.object(picks.skills, "read", fake_read):
+            self.assertIn("for this task", picks.text(["skill:haiku"], scope="task"))
+
+    def test_clean_keeps_only_picks(self):
+        self.assertEqual(picks.clean(["search", "skill:a", "skill:a", "tool:c:t", "x" * 300]),
+                         ["skill:a", "tool:c:t"])
+        self.assertEqual(picks.clean(None), [])
+
+
 class RequestTests(unittest.TestCase):
     def test_picks_fit_in_the_tools_list(self):
-        picks = ["search"] + [f"tool:c1:t{i}" for i in range(10)]
-        self.assertEqual(len(ChatRequest(message="hi", tools=picks).tools), 11)
+        chosen = ["search"] + [f"tool:c1:t{i}" for i in range(10)]
+        self.assertEqual(len(ChatRequest(message="hi", tools=chosen).tools), 11)
 
     def test_too_many_or_too_long_is_refused(self):
         with self.assertRaises(ValidationError):

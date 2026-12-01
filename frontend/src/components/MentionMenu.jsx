@@ -24,6 +24,9 @@ export default function MentionMenu({ trigger, items, activeIndex, loading, onPi
   }, [activeIndex]);
 
   const title = trigger === "/" ? "Skills" : "Connected apps and tools";
+  // Still loading and nothing to pick yet: show "Loading…", not "No skills turned on".
+  const waiting = loading && items.every((item) => item.kind === "note");
+  const shown = waiting ? [] : items;
   let lastGroup = null;
 
   return (
@@ -36,12 +39,12 @@ export default function MentionMenu({ trigger, items, activeIndex, loading, onPi
         <span className="hidden sm:inline">↑↓ to move, Enter to pick, Esc to close</span>
       </div>
       <div ref={listRef} role="listbox" id="mention-menu" aria-label={title} className="max-h-72 overflow-y-auto">
-        {loading && !items.length && (
+        {waiting && (
           <div className="flex items-center gap-2 px-2.5 py-2 text-sm text-gray-400">
             <Loader2 size={14} className="animate-spin" /> Loading…
           </div>
         )}
-        {items.map((item, index) => {
+        {shown.map((item, index) => {
           if (item.kind === "note") {
             return <div key="note" className="px-2.5 py-2 text-sm text-gray-400">{item.label}</div>;
           }

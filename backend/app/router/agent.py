@@ -1,5 +1,5 @@
 """Agent routes (/api/agent): background tasks, their events, answers and approvals."""
-from typing import Literal, Optional
+from typing import Annotated, List, Literal, Optional
 
 from fastapi import APIRouter, Query
 from pydantic import BaseModel, Field
@@ -10,8 +10,12 @@ from app.services.agent import schedules, store
 agent_router = APIRouter()
 
 
+Picks = Optional[List[Annotated[str, Field(max_length=200)]]]
+
+
 class NewSession(BaseModel):
     task: str = Field(..., max_length=store.MAX_TASK_CHARS)
+    picks: Picks = Field(None, max_length=12, description="@ and / picks: skill:<name>, connector:<id>, tool:<id>:<tool>")
 
 
 class Rename(BaseModel):
@@ -45,6 +49,7 @@ class ScheduleBody(BaseModel):
 
 class Continue(BaseModel):
     message: Optional[str] = Field(None, max_length=store.MAX_TASK_CHARS)
+    picks: Picks = Field(None, max_length=12)
 
 
 @agent_router.get("/agent/sessions")
@@ -56,7 +61,7 @@ def list_sessions():
 @agent_router.post("/agent/sessions", status_code=201)
 def create_session(body: NewSession):
     """Start a task. It runs in the background; poll the session for events."""
-    return agent.create(body.task)
+    return agent.create(body.task, picks=body.picks)
 
 
 @agent_router.get("/agent/sessions/{session_id}")
@@ -97,7 +102,7 @@ def stop(session_id: str):
 @agent_router.post("/agent/sessions/{session_id}/continue")
 def continue_session(session_id: str, body: Optional[Continue] = None):
     """Go on after a stop, limit, failure or restart; ``message`` adds an instruction."""
-    return agent.continue_(session_id, body.message if body else None)
+    return agent.continue_(session_id, body.message if body else None, body.picks if body else None)
 
 
 @agent_router.delete("/agent/sessions/{session_id}", status_code=204)
