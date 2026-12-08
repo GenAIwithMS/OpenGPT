@@ -11,7 +11,7 @@ branch and the Docker image built from it.
 | Docker image `genaiwithms/opengpt:latest` | :white_check_mark: |
 | Older commits and `sha-` image tags | :x: (update to the latest) |
 
-The Agent page, its browser and scheduled tasks are a preview and not fully
+The Agent page and scheduled tasks are a preview and not fully
 tested yet; reports about them are welcome and handled the same way.
 
 ## Reporting a Vulnerability
@@ -47,8 +47,8 @@ details.
 
 ## Scope
 
-In scope: this repository's code, the backend, frontend, coding agent and
-browser engine, and the published Docker image.
+In scope: this repository's code, the backend, frontend and coding agent,
+and the published Docker image.
 
 Out of scope:
 
@@ -68,14 +68,3 @@ Out of scope:
   database and never returned by the API.
 - The coding agent and the agent ask before they change files, run commands
   or change data in your apps, and show what they will do.
-- Logins the agent's browser asks for go only to the browser engine, which
-  types them only on that site; they are never stored.
-
-### Known limitations
-
-- The browser engine runs its build commands with the same file access as
-  the user who runs OpenGPT; its command sandbox is not available in this
-  version. Run OpenGPT as a user (or in the Docker image) that can't read
-  files you want to keep private.
-- Some websites block automated browsers, and logins are not saved between
-  browser tasks.

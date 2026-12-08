@@ -2,13 +2,6 @@
 # MySQL runs separately (see docker-compose.yml). Configure with environment
 # variables (backend/.env.example lists them); nothing secret is in the image.
 #
-# The browser engine (backend/browser_engine) is deliberately NOT built into
-# this image: it does not work reliably yet, and its Node.js 24 packages plus
-# Chromium would add several hundred MB. The code stays in the repo and runs
-# locally via ./start.sh; see docs/services/browser-engine.md. In the image the
-# agent's browser reports as unavailable (Settings > Browser), and chat, the
-# Agent page and everything else keep working.
-#
 #   docker compose up          # with MySQL, on http://localhost:8000
 #
 # The app listens on 0.0.0.0 inside the container (BIND_HOST) but treats

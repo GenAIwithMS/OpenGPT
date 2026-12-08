@@ -1,6 +1,6 @@
 # 0012. The browser signs in itself; logins are never stored
 
-Status: accepted (2026-11-23)
+Status: superseded by [0014](0014-remove-the-browser-engine.md) (accepted 2026-11-23)
 
 ## Context
 

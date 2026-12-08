@@ -6,9 +6,8 @@ import {
   Bot, CalendarClock, Check, ChevronRight, Circle, CheckCircle2, Loader2, MessageCircleQuestion, Play,
   ShieldQuestion, Square, Wrench, X,
 } from 'lucide-react';
-import { agentService, browserService } from '../../services/api';
+import { agentService } from '../../services/api';
 import { markdownComponents } from '../MessageList';
-import BrowserInputCard from './BrowserInputCard';
 import { PickChips } from '../PickChip';
 import AgentInput from './AgentInput';
 import ApprovalQuestions from '../ApprovalCard';
@@ -54,8 +53,6 @@ const pretty = (value) => {
 
 const NewTask = ({ onCreated }) => {
   const [task, setTask] = useState('');
-  const [browser, setBrowser] = useState(null);
-  useEffect(() => { browserService.status().then(setBrowser).catch(() => {}); }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
@@ -91,11 +88,6 @@ const NewTask = ({ onCreated }) => {
           placeholder="Describe the task. Say what you want at the end, e.g. a summary, a draft or a list."
           onSend={(text, picks) => { setTask(text); return start(null, text, picks); }} />
         {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-        {browser && !browser.available && (
-          <p className="mt-3 text-xs text-gray-500">
-            Websites: the agent's browser isn't available here ({browser.reason}) It works with your apps and tools without it.
-          </p>
-        )}
         <div className="mt-6 space-y-2">
           <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Examples</p>
           {EXAMPLES.map((example) => (
@@ -300,21 +292,10 @@ function buildTimeline(events, session) {
     } else if (e.type === 'approval_done') {
       if (openApproval) openApproval.decision = d.decision;
       openApproval = null;
-    } else if (e.type === 'browser_input') {
-      items.push({ key: e.seq, kind: 'browser', request: d, done: false });
-    } else if (e.type === 'browser_input_done') {
-      const item = items.find((i) => i.kind === 'browser' && i.request.request_id === d.request_id);
-      if (item) item.done = true;
     } else if (e.type === 'result') items.push({ key: e.seq, kind: 'result', text: d.text });
     else if (e.type === 'status' && d.reason && ['stopped', 'failed', 'interrupted', 'expired'].includes(d.status)) {
       items.push({ key: e.seq, kind: 'note', status: d.status, text: d.reason });
     }
-  }
-  // The browser's questions can be answered while the session waits for exactly those.
-  const browserWaiting = session?.status === 'waiting' && session.waiting?.kind === 'browser_input'
-    ? session.waiting.request_id : null;
-  for (const item of items) {
-    if (item.kind === 'browser') item.current = !item.done && item.request.request_id === browserWaiting;
   }
   // Only the latest open question or approval can be answered, and only while waiting.
   const waiting = session?.status === 'waiting' ? session.waiting?.kind : null;
@@ -425,10 +406,6 @@ const Session = ({ sessionId, onChanged }) => {
             if (item.kind === 'tool') return <ToolStep key={item.key} call={item.call} result={item.result} />;
             if (item.kind === 'question') return <QuestionCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
             if (item.kind === 'approval') return <AgentApprovalCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
-            if (item.kind === 'browser') {
-              return <BrowserInputCard key={item.key} request={item.request} current={item.current} done={item.done}
-                sessionId={sessionId} onChanged={changed} />;
-            }
             if (item.kind === 'result') {
               return (
                 <div key={item.key} className="rounded-xl border border-green-500/30 bg-green-500/5 p-4">

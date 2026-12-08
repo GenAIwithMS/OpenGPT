@@ -1,10 +1,7 @@
 # Run with Docker
 
 The image `genaiwithms/opengpt` holds the backend, the built frontend and the
-coding agent. It does **not** include the agent's browser (the browser engine):
-that part doesn't work reliably yet, so it is left out to keep the image from
-growing by several hundred MB for a feature that can't be relied on. MySQL runs
-as a second container. Nothing secret is in the image: settings come from
+coding agent. MySQL runs as a second container. Nothing secret is in the image: settings come from
 `backend/.env` and environment variables.
 
 ## Start
@@ -62,21 +59,6 @@ The Code page works on folders in the `opengpt-data` volume
 (`/data/projects`). To work on folders from your computer, mount them there,
 for example under `volumes:` add `- ./my-projects:/data/projects`.
 
-## The agent's browser
-
-The browser is **not included in this image**, on purpose. The engine isn't
-fully working yet, and its Node.js 24 packages plus Chromium add several
-hundred MB, so it is left out rather than making every image bigger for a
-feature that can't be relied on. In the container, Settings > Browser says it
-isn't available; chat, the Code page and the Agent page otherwise work
-normally.
-
-To use the browser, run OpenGPT locally with `./start.sh` (it builds the engine
-when Node.js 24 is installed). To put it back in the image, add the Node.js 24
-build stage and Chromium install described in
-[docs/services/browser-engine.md](../services/browser-engine.md), and drop the
-`backend/browser_engine/` line from `.dockerignore`.
-
 ## Open it to your network
 
 The app treats itself as local because the port is published on 127.0.0.1.
@@ -114,8 +96,7 @@ How the image works: [Dockerfile](../../Dockerfile).
 ## How the published image is built
 
 [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml) runs the backend
-tests, the frontend build, the coding agent type check and the browser
-engine tests on every push to
+tests, the frontend build and the coding agent type check on every push to
 `main` and every pull request. After a push to `main` passes, it builds the
 image (linux/amd64) and pushes it to Docker Hub as `latest` and
 `sha-<commit>`. It needs two repository secrets: `DOCKERHUB_USERNAME` and
