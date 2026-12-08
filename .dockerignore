@@ -23,9 +23,5 @@ coding-agent/**/dist
 
 # Not needed to run
 backend/tests/
-# The browser engine is not in the image: it does not work reliably yet and its
-# Node.js 24 packages plus Chromium would add several hundred MB. The source
-# stays in the repo and runs locally via ./start.sh; see docs/services/browser-engine.md.
-backend/browser_engine/
 **/.ruff_cache
 **/.pytest_cache

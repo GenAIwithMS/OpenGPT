@@ -1,6 +1,6 @@
 # 0011. The browser engine on any provider
 
-Status: accepted (2026-11-22)
+Status: superseded by [0014](0014-remove-the-browser-engine.md) (accepted 2026-11-22)
 
 ## Context
 

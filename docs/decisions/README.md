@@ -19,6 +19,7 @@ replaces the old one rather than rewriting history.
 | [0011](0011-browser-engine-on-any-provider.md) | The browser engine on any provider | 2026-11-22 |
 | [0012](0012-browser-sign-in.md) | The browser signs in itself; logins are never stored | 2026-11-23 |
 | [0013](0013-scheduled-tasks.md) | Scheduled tasks prepare and wait | 2026-11-23 |
+| [0014](0014-remove-the-browser-engine.md) | Remove the browser engine (replaces 0011 and 0012) | 2026-12-08 |
 
 ## Template
 

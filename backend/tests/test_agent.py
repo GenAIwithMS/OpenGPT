@@ -282,6 +282,18 @@ class RunTests(AgentTestCase):
         self.assertEqual(store.get(running["id"])["status"], "interrupted")
         put.assert_called_once_with((queued["id"], None))
 
+    def test_restart_interrupts_a_wait_nothing_can_answer(self):
+        # Sessions left waiting for the removed browser's questions.
+        stale = agent.create("Was waiting for the browser")
+        asking = agent.create("Was asking")
+        store.update(stale["id"], status="waiting", waiting={"kind": "browser_input", "request_id": "r1"})
+        store.update(asking["id"], status="waiting", waiting={"kind": "question", "question": "Which?"})
+        with mock.patch.object(runner._queue, "put"):
+            runner.recover()
+        self.assertEqual(store.get(stale["id"])["status"], "interrupted")
+        self.assertIsNone(store.get(stale["id"])["waiting"])
+        self.assertEqual(store.get(asking["id"])["status"], "waiting")
+
     def test_queued_session_stopped_before_it_runs(self):
         runner.model = Scripted(AIMessage(content="Hi"))
         session = agent.create("Wait")

@@ -78,12 +78,13 @@ def recover() -> None:
         store.update(session_id, status="interrupted")
         store.add_event(session_id, "status", {"status": "interrupted",
                                                "reason": "OpenGPT stopped while this session was running."})
-    # Questions from the browser can't be answered after a restart: the browser is gone.
+    # A wait nothing can answer any more (the browser's questions, from before
+    # the browser was removed): interrupted, so Continue works.
     for session_id in store.with_status("waiting"):
-        if (store.get(session_id)["waiting"] or {}).get("kind") == "browser_input":
+        if (store.get(session_id)["waiting"] or {}).get("kind") not in ("question", "approval"):
             store.update(session_id, status="interrupted", waiting=None)
             store.add_event(session_id, "status", {"status": "interrupted",
-                                                   "reason": "OpenGPT stopped while the browser was waiting for you."})
+                                                   "reason": "OpenGPT stopped while this session was waiting."})
     for session_id in store.with_status("queued"):
         _queue.put((session_id, None))
 

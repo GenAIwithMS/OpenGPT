@@ -8,7 +8,7 @@ Chat answers one message at a time, and its approvals wait at most five
 minutes in the open page. Longer tasks ("check my issues, draft an update,
 post it") need to run for minutes, survive closing the page or restarting
 OpenGPT, and wait for the user as long as it takes before anything changes.
-This is also the base for the browser and for scheduled tasks.
+This is also the base for scheduled tasks.
 
 ## Decision
 
