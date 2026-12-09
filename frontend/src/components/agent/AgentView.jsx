@@ -266,12 +266,22 @@ function buildTimeline(events, session) {
   const calls = new Map();
   let openQuestion = null;
   let openApproval = null;
+  // The plan sits where it was written, after the task or instruction it is
+  // for; later updates in the same turn change that box. A new instruction
+  // gets its own plan box.
   let plan = null;
   for (const e of events) {
     const d = e.data || {};
-    if (e.type === 'task') items.push({ key: e.seq, kind: 'user', label: 'Task', text: d.text, picks: d.picks });
-    else if (e.type === 'instruction') items.push({ key: e.seq, kind: 'user', label: 'Instruction', text: d.text, picks: d.picks });
-    else if (e.type === 'plan') plan = d;
+    if (e.type === 'task' || e.type === 'instruction') {
+      plan = null;
+      items.push({ key: e.seq, kind: 'user', label: e.type === 'task' ? 'Task' : 'Instruction', text: d.text, picks: d.picks });
+    } else if (e.type === 'plan') {
+      if (plan) plan.plan = d;
+      else {
+        plan = { key: e.seq, kind: 'plan', plan: d };
+        items.push(plan);
+      }
+    }
     else if (e.type === 'message') items.push({ key: e.seq, kind: 'message', text: d.text });
     else if (e.type === 'tool_call') {
       const item = { key: e.seq, kind: 'tool', call: d, result: null };
@@ -306,7 +316,7 @@ function buildTimeline(events, session) {
       break;
     }
   }
-  return { items, plan };
+  return items;
 }
 
 // ---------------------------------------------------------------- session
@@ -352,7 +362,7 @@ const Session = ({ sessionId, onChanged }) => {
 
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [events.length]);
 
-  const { items, plan } = useMemo(() => buildTimeline(events, session), [events, session]);
+  const items = useMemo(() => buildTimeline(events, session), [events, session]);
 
   const changed = () => { load(); onChanged(); };
   const act = async (fn) => {
@@ -399,8 +409,8 @@ const Session = ({ sessionId, onChanged }) => {
       )}
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-3 px-4 py-6">
-          {plan && <Plan plan={plan} />}
           {items.map((item) => {
+            if (item.kind === 'plan') return <Plan key={item.key} plan={item.plan} />;
             if (item.kind === 'user') return <UserBubble key={item.key} label={item.label} text={item.text} picks={item.picks} />;
             if (item.kind === 'message') return <div key={item.key} className="text-gray-200"><Markdown>{item.text}</Markdown></div>;
             if (item.kind === 'tool') return <ToolStep key={item.key} call={item.call} result={item.result} />;
