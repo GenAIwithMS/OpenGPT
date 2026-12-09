@@ -1,14 +1,15 @@
 import React, { useState } from 'react';
 import {
-  BookOpen, Brain, Calculator, CheckCircle2, ChevronRight, Circle, CloudSun, Globe, History,
+  BookOpen, Brain, Calculator, ChevronRight, CloudSun, Globe, History,
   LineChart, Loader2, Plug, Sparkles, Wrench, X,
 } from 'lucide-react';
 
 /**
- * The agent's work for one turn, shown like chat's thinking row: the plan,
- * short notes and each tool call. While the agent works it is open and its
- * header says what is happening now; when the turn is over it folds into one
- * line ("Searched the web 7 times · 42s") that opens on click.
+ * The agent's work for one turn, shown like chat's thinking row: short
+ * notes and each tool call (the plan is its own card, above). While the
+ * agent works it is open and its header says what is happening now; when the
+ * turn is over it folds into one line ("Searched the web 7 times · 42s") that
+ * opens on click.
  */
 
 // ---------------------------------------------------------------- describing a tool call
@@ -137,30 +138,10 @@ const ToolRow = ({ call, result }) => {
   );
 };
 
-const PlanList = ({ plan }) => (
-  <li className="relative">
-    <span className="absolute -left-[1.4rem] top-1 flex h-4 w-4 items-center justify-center rounded-full bg-chat-bg">
-      <CheckCircle2 size={13} className="text-gray-400" />
-    </span>
-    <p className="text-sm text-gray-300">Plan</p>
-    <ol className="mt-1 space-y-1">
-      {plan.steps.map((step, i) => (
-        <li key={i} className="flex items-start gap-2 text-sm">
-          {i < plan.completed
-            ? <CheckCircle2 size={14} className="mt-0.5 shrink-0 text-green-300/80" />
-            : <Circle size={14} className="mt-0.5 shrink-0 text-gray-600" />}
-          <span className={i < plan.completed ? 'text-gray-500 line-through decoration-gray-600' : 'text-gray-200'}>{step}</span>
-        </li>
-      ))}
-    </ol>
-  </li>
-);
-
 // ---------------------------------------------------------------- the log
 
 /**
  * @param {object} props
- * @param {object|null} props.plan  {steps, completed} for this turn, if any.
  * @param {object[]} props.steps  [{kind: 'tool', call, result} | {kind: 'message', text}]
  * @param {string} props.from  Time of the first event (ISO).
  * @param {string} props.to  Time of the last event (ISO).
@@ -168,7 +149,7 @@ const PlanList = ({ plan }) => (
  * @param {string} [props.reasoning]  The model's thinking so far (live only).
  * @param {boolean} [props.starting]  Queued: the run hasn't started yet.
  */
-export default function WorkLog({ plan, steps, from, to, live, reasoning = '', starting = false }) {
+export default function WorkLog({ steps, from, to, live, reasoning = '', starting = false }) {
   const [choice, setChoice] = useState(null);   // null: open while live, folded after
   const open = choice ?? live;
   const runningCall = [...steps].reverse().find((s) => s.kind === 'tool' && !s.result);
@@ -194,7 +175,6 @@ export default function WorkLog({ plan, steps, from, to, live, reasoning = '', s
 
       {open && (
         <ul className="ml-2 mt-2 space-y-2.5 border-l border-gray-700/80 pl-5">
-          {plan && <PlanList plan={plan} />}
           {steps.map((step) => (step.kind === 'tool'
             ? <ToolRow key={step.key} call={step.call} result={step.result} />
             : (

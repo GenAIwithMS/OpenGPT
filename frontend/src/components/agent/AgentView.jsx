@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import {
-  Bot, CalendarClock, Check, Copy, MessageCircleQuestion, ShieldQuestion, X, Loader2,
+  Bot, CalendarClock, Check, CheckCircle2, Circle, Copy, MessageCircleQuestion, ShieldQuestion, X, Loader2,
 } from 'lucide-react';
 import { agentService } from '../../services/api';
 import { markdownComponents } from '../MessageList';
@@ -106,6 +106,23 @@ const UserBubble = ({ label, text, picks }) => (
       {label && <p className="mb-0.5 text-xs text-gray-400">{label}</p>}
       {text && <p className="whitespace-pre-wrap break-words">{text}</p>}
     </div>
+  </div>
+);
+
+// The plan for a task or instruction: its own card, above the work.
+const Plan = ({ plan }) => (
+  <div className="rounded-xl border border-gray-700/70 p-3">
+    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Plan</p>
+    <ol className="space-y-1.5">
+      {plan.steps.map((step, i) => (
+        <li key={i} className="flex items-start gap-2 text-sm">
+          {i < plan.completed
+            ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-green-300" />
+            : <Circle size={16} className="mt-0.5 shrink-0 text-gray-500" />}
+          <span className={i < plan.completed ? 'text-gray-400' : 'text-gray-100'}>{step}</span>
+        </li>
+      ))}
+    </ol>
   </div>
 );
 
@@ -237,20 +254,19 @@ const AgentApprovalCard = ({ approval, decision, current, sessionId, onChanged }
 };
 
 // Turn the event list into timeline items, like a chat: the user's task or
-// instruction, then the agent's work for it (plan, notes and tool calls, in
-// one folding log), then its answer. A question or an approval stands on its
+// instruction, its plan (a card, updated in place), the agent's work for it
+// (notes and tool calls, in one folding log), then its answer. A question or an approval stands on its
 // own between pieces of work.
 function buildTimeline(events, session) {
   const items = [];
   const calls = new Map();
   let openQuestion = null;
   let openApproval = null;
-  let turn = { plan: null, shown: false };   // the plan of the current task or instruction
-  let work = null;                           // the work log being filled
+  let plan = null;   // the plan card of the current task or instruction
+  let work = null;   // the work log being filled
   const workFor = (e) => {
     if (!work) {
-      work = { key: `work-${e.seq}`, kind: 'work', steps: [], from: e.at, to: e.at, turn, showsPlan: !turn.shown };
-      turn.shown = true;
+      work = { key: `work-${e.seq}`, kind: 'work', steps: [], from: e.at, to: e.at };
       items.push(work);
     }
     work.to = e.at || work.to;
@@ -262,12 +278,17 @@ function buildTimeline(events, session) {
     const d = e.data || {};
     if (e.type === 'task' || e.type === 'instruction') {
       endWork();
-      turn = { plan: null, shown: false };
+      plan = null;
       items.push({ key: e.seq, kind: 'user', label: e.type === 'task' ? 'Task' : 'Instruction', text: d.text, picks: d.picks });
     } else if (e.type === 'plan') {
-      turn.plan = d;
-      if (!turn.shown) workFor(e);
-      else if (work) work.to = e.at || work.to;
+      if (plan) plan.plan = d;
+      else {
+        // The card goes before the work it belongs to.
+        plan = { key: `plan-${e.seq}`, kind: 'plan', plan: d };
+        if (work && !work.steps.length) items.splice(items.indexOf(work), 0, plan);
+        else { endWork(); items.push(plan); }
+      }
+      if (work) work.to = e.at || work.to;
     } else if (e.type === 'message') {
       workFor(e).steps.push({ key: e.seq, kind: 'message', text: d.text });
     } else if (e.type === 'tool_call') {
@@ -314,7 +335,7 @@ function buildTimeline(events, session) {
   if (session?.status === 'running' || session?.status === 'queued') {
     const last = items[items.length - 1];
     if (last?.kind === 'work') last.live = true;
-    else items.push({ key: 'work-live', kind: 'work', steps: [], live: true, turn: { plan: null }, showsPlan: false });
+    else items.push({ key: 'work-live', kind: 'work', steps: [], live: true });
   }
   return items;
 }
@@ -411,10 +432,11 @@ const Session = ({ sessionId, onChanged }) => {
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
         <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6">
           {items.map((item) => {
+            if (item.kind === 'plan') return <Plan key={item.key} plan={item.plan} />;
             if (item.kind === 'user') return <UserBubble key={item.key} label={item.label} text={item.text} picks={item.picks} />;
             if (item.kind === 'work') {
               return (
-                <WorkLog key={item.key} plan={item.showsPlan ? item.turn.plan : null} steps={item.steps}
+                <WorkLog key={item.key} steps={item.steps}
                   from={item.from} to={item.to} live={!!item.live}
                   reasoning={item.live ? session.live?.reasoning || '' : ''}
                   starting={item.live && session.status === 'queued'} />

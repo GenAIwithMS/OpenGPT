@@ -119,9 +119,9 @@ every second while the session works, and every 5 seconds otherwise.
   number shows how many sessions are waiting for you. On the Agent page the
   sidebar lists the sessions, with rename and delete.
 - `/agent` starts a task; `/agent/<id>` shows a session like a chat: the
-  task or instruction, then the agent's work, then its answer (with Copy).
-  The work (`components/agent/WorkLog.jsx`) holds the plan, short notes and
-  each tool call, said plainly ("Searched "AI papers this week""; open one
+  task or instruction, its plan (a card that ticks off steps), then the
+  agent's work, then its answer (with Copy). The work
+  (`components/agent/WorkLog.jsx`) holds short notes and each tool call, said plainly ("Searched "AI papers this week""; open one
   for its input and result). While the agent works the log is open, its
   header says what is happening now, and the model's thinking and answer
   appear as they are written. When the turn is over it folds into one line,
