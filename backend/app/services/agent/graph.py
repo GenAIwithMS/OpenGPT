@@ -16,7 +16,7 @@ The conversation is checkpointed in the chat checkpointer under the thread id
 """
 from typing import Annotated, TypedDict
 
-from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage
+from langchain_core.messages import AIMessage, BaseMessage, SystemMessage, ToolMessage, message_chunk_to_message
 from langchain_core.tools import tool
 from langgraph.config import get_config
 from langgraph.graph import END, START, StateGraph
@@ -80,9 +80,19 @@ INSTRUCTIONS = (
     "call it again as steps finish. Prefer the user's connected apps (tools named "
     "server__tool) for anything in those apps. Tools that change something ask the user "
     "first; if the user declines, don't try that again: find another way or explain. "
-    "Use Ask_user only when you can't go on without the user. Never invent results. "
-    "When the task is finished, or can't be finished, reply with a short summary: what "
-    "you did, the results (with links), and anything that failed or still needs the user."
+    "Use Ask_user only when you can't go on without the user. Never invent results, "
+    "links or numbers. Between tool calls, write at most one short sentence, or nothing.\n\n"
+    "When the task is finished, or can't be finished, write your final answer like a "
+    "good chat reply. The user already sees your plan and every tool call, so:\n"
+    "- Start with the answer or the deliverable itself, not with what you did.\n"
+    "- Give the full deliverable when one was asked for (a draft, a list, a summary), "
+    "ready to use, in the format the user asked for.\n"
+    "- Use Markdown: a short heading or a numbered list for several items, **bold** for "
+    "key names, a table to compare things, short paragraphs.\n"
+    "- Cite sources inline as markdown links like [Site name](url), right after the "
+    "fact they support; never put links inside a table (cite below it), and never use "
+    "【n†source】 style markers.\n"
+    "- End with a short note only if something failed, is uncertain or needs the user."
 )
 
 
@@ -127,16 +137,23 @@ def pending_calls(messages: list) -> list[dict]:
     return []
 
 
-def build(tools: list, system_text: str, checkpointer, model=None):
-    """Compile the graph. ``model`` (a chat model) is for tests."""
+def build(tools: list, system_text: str, checkpointer, model=None, on_chunk=None):
+    """Compile the graph. ``model`` (a chat model) is for tests. ``on_chunk``
+    gets the model's reply as it streams (the page shows it live)."""
     from app.services.chatbot import close_dangling_tool_calls
 
     llm = (model or chat_model(model_name("agent_model"))).bind_tools(tools)
     tool_node = ToolNode(tools, handle_tool_errors=True)
 
     def agent(state: AgentState, config):
-        messages = close_dangling_tool_calls(list(state["messages"]))
-        return {"messages": [llm.invoke([SystemMessage(content=system_text)] + messages, config)]}
+        messages = [SystemMessage(content=system_text)] + close_dangling_tool_calls(list(state["messages"]))
+        if on_chunk is None or not hasattr(llm, "stream"):
+            return {"messages": [llm.invoke(messages, config)]}
+        reply = None
+        for chunk in llm.stream(messages, config):
+            on_chunk(chunk)
+            reply = chunk if reply is None else reply + chunk
+        return {"messages": [message_chunk_to_message(reply) if reply is not None else AIMessage(content="")]}
 
     def run_tool(state: AgentState, config):
         call = pending_calls(state["messages"])[0]

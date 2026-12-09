@@ -294,6 +294,38 @@ class RunTests(AgentTestCase):
         self.assertIsNone(store.get(stale["id"])["waiting"])
         self.assertEqual(store.get(asking["id"])["status"], "waiting")
 
+    def test_live_text_while_the_model_writes(self):
+        from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
+
+        class Streaming(GenericFakeChatModel):
+            def bind_tools(self, tools, **kwargs):
+                return self
+
+        runner.model = Streaming(messages=iter([AIMessage(content="The answer is three.")]))
+        session = agent.create("Answer")
+        seen = []
+        real_clear = runner._live_clear
+
+        def clear(session_id):
+            seen.append(runner.live(session_id))
+            real_clear(session_id)
+
+        with mock.patch.object(runner, "_live_clear", side_effect=clear):
+            done = self.run_next()
+        self.assertEqual(done["status"], "done")
+        self.assertEqual(seen[-1]["text"], "The answer is three.")   # streamed, kept until saved
+        self.assertIsNone(runner.live(session["id"]))
+        self.assertIsNone(agent.get(session["id"])["live"])
+
+    def test_live_text_is_capped_and_only_while_running(self):
+        session = agent.create("Write")
+        runner._live_add(session["id"], AIMessage(content="x" * (runner.LIVE_TEXT_CHARS + 10)))
+        self.assertEqual(len(runner.live(session["id"])["text"]), runner.LIVE_TEXT_CHARS)
+        self.assertIsNone(agent.get(session["id"])["live"])          # queued: not shown
+        store.update(session["id"], status="running")
+        self.assertTrue(agent.get(session["id"])["live"]["text"])
+        runner._live_clear(session["id"])
+
     def test_queued_session_stopped_before_it_runs(self):
         runner.model = Scripted(AIMessage(content="Hi"))
         session = agent.create("Wait")

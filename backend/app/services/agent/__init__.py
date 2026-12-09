@@ -35,7 +35,8 @@ def list_sessions() -> list[dict]:
 
 def get(session_id: str, after: int = 0) -> dict:
     session = store.get(session_id)
-    return {**session, "events": store.events(session["id"], after)}
+    live = runner.live(session["id"]) if session["status"] == "running" else None
+    return {**session, "events": store.events(session["id"], after), "live": live}
 
 
 def rename(session_id: str, title: str) -> dict:

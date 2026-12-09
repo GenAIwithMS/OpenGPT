@@ -3,6 +3,8 @@
 One worker thread takes sessions from a queue. A run streams the graph step
 by step, writing an event for each model message, tool call and result, and
 checks after every step whether the user pressed Stop or a limit was reached.
+While the model writes, its text and reasoning so far are kept in memory
+(``live()``), so the page can show them as they arrive, like chat.
 When the graph pauses for the user (a question or an approval) the session
 becomes ``waiting`` and the worker moves on; the answer queues it again and
 the graph resumes where it paused.
@@ -23,6 +25,7 @@ from langgraph.types import Command
 
 from app.error_handlers import log_error, public_error
 from app.exceptions import NotFoundError
+from app.llm import split_content
 from app.services.agent import graph as agent_graph
 from app.services import picks
 from app.services.agent import store
@@ -141,6 +144,36 @@ def _work() -> None:
             logger.exception("Agent session %s failed", session_id)
 
 
+# ---------------------------------------------------------------- live text
+
+# What the model is writing right now, per running session: {"text", "reasoning"}.
+# Memory only; it becomes a "message" or "result" event when the model is done.
+_live: dict[str, dict] = {}
+LIVE_TEXT_CHARS = 20_000
+LIVE_REASONING_CHARS = 4_000
+
+
+def live(session_id: str) -> Optional[dict]:
+    with _lock:
+        value = _live.get(session_id)
+        return dict(value) if value else None
+
+
+def _live_add(session_id: str, chunk) -> None:
+    text, reasoning = split_content(chunk)
+    if not (text or reasoning):
+        return
+    with _lock:
+        value = _live.setdefault(session_id, {"text": "", "reasoning": ""})
+        value["text"] = (value["text"] + text)[-LIVE_TEXT_CHARS:]
+        value["reasoning"] = (value["reasoning"] + reasoning)[-LIVE_REASONING_CHARS:]
+
+
+def _live_clear(session_id: str) -> None:
+    with _lock:
+        _live.pop(session_id, None)
+
+
 # ---------------------------------------------------------------- one run
 
 def _label(name: str) -> str:
@@ -198,7 +231,8 @@ def run(session_id: str, run_input: Any = None) -> None:
     cfg = config(session_id)
     thread = agent_graph.thread_id(session_id)
     tools, system_text = build_tools_and_prompt(thread)
-    graph = agent_graph.build(tools, system_text, _checkpointer(), model=model)
+    graph = agent_graph.build(tools, system_text, _checkpointer(), model=model,
+                              on_chunk=lambda chunk: _live_add(session_id, chunk))
 
     if run_input is None:
         existing = graph.get_state(cfg)
@@ -219,6 +253,10 @@ def run(session_id: str, run_input: Any = None) -> None:
             for node, update in chunk.items():
                 if node != "__interrupt__":
                     steps += _record(session_id, node, update)
+                    # The text so far is now an event. The final answer stays
+                    # live until it is saved as the result (no gap on the page).
+                    if node == "agent" and pending_calls_in(update):
+                        _live_clear(session_id)
             if _take_stop(session_id):
                 ended = ("stopped", "Stopped.")
                 break
@@ -229,12 +267,14 @@ def run(session_id: str, run_input: Any = None) -> None:
                 ended = ("stopped", f"Reached the limit of {MAX_MINUTES} minutes. Continue to let it work longer.")
                 break
     except Exception as e:  # noqa: BLE001
+        _live_clear(session_id)
         message = public_error(log_error(f"Agent session {session_id}", e), e)
         store.update(session_id, status="failed", error=message)
         store.add_event(session_id, "status", {"status": "failed", "reason": message})
         return
 
     if ended:
+        _live_clear(session_id)
         store.update(session_id, status=ended[0])
         store.add_event(session_id, "status", {"status": ended[0], "reason": ended[1]})
         return
@@ -242,6 +282,7 @@ def run(session_id: str, run_input: Any = None) -> None:
     state = graph.get_state(cfg)
     pause = _pause(state)
     if pause:
+        _live_clear(session_id)
         store.update(session_id, status="waiting", waiting=pause)
         store.add_event(session_id, pause["kind"], pause)
         store.add_event(session_id, "status", {"status": "waiting"})
@@ -251,6 +292,12 @@ def run(session_id: str, run_input: Any = None) -> None:
     store.update(session_id, status="done", result=result)
     store.add_event(session_id, "result", {"text": result})
     store.add_event(session_id, "status", {"status": "done"})
+    _live_clear(session_id)
+
+
+def pending_calls_in(update: dict) -> bool:
+    """Whether a model step asked for tools (so it wasn't the final answer)."""
+    return any(isinstance(m, AIMessage) and m.tool_calls for m in (update or {}).get("messages", []))
 
 
 def resume_value(answer: Any) -> Command:
