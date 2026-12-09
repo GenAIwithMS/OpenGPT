@@ -111,16 +111,25 @@ What the page shows, in order (`agent_events`, numbered per session):
 `question`, `answer`, `approval`, `approval_done`, `result`, `status`. A
 tool result shown on the page is cut at 8,000 characters (the model gets the
 whole result). The page polls `GET /api/agent/sessions/{id}?after=<seq>`
-every 1.5 seconds while the session works, and every 5 seconds otherwise.
+every second while the session works, and every 5 seconds otherwise.
 
 ## In the app
 
 - **Agent** in the sidebar, under Code. A dot (collapsed sidebar) or a
   number shows how many sessions are waiting for you. On the Agent page the
   sidebar lists the sessions, with rename and delete.
-- `/agent` starts a task; `/agent/<id>` shows a session: the task, the plan,
-  each tool call (open it to see its input and result), questions and
-  approvals with their answers, and the result.
+- `/agent` starts a task; `/agent/<id>` shows a session like a chat: the
+  task or instruction, then the agent's work, then its answer (with Copy).
+  The work (`components/agent/WorkLog.jsx`) holds the plan, short notes and
+  each tool call, said plainly ("Searched "AI papers this week""; open one
+  for its input and result). While the agent works the log is open, its
+  header says what is happening now, and the model's thinking and answer
+  appear as they are written. When the turn is over it folds into one line,
+  such as "Searched the web 7 times · 36s". Questions and approvals stand on
+  their own between pieces of work.
+- The final answer follows the agent's instructions in `graph.py`: the
+  answer or deliverable first (the steps are already on the page), Markdown,
+  sources as inline links, and a note only for what failed or needs the user.
 - When a session finishes, fails or starts waiting while the tab is hidden,
   you get the notification and sound chosen in Settings > General.
 
@@ -130,7 +139,7 @@ every 1.5 seconds while the session works, and every 5 seconds otherwise.
 |---|---|
 | `GET /api/agent/sessions` | All sessions, latest activity first |
 | `POST /api/agent/sessions` | Start `{task, picks?}` (@ and / picks) |
-| `GET /api/agent/sessions/{id}?after=N` | The session and its events after event N |
+| `GET /api/agent/sessions/{id}?after=N` | The session and its events after event N; while it runs, `live: {text, reasoning}` is what the model is writing now (memory only, never stored) |
 | `PUT /api/agent/sessions/{id}` | Rename `{title}` |
 | `POST /api/agent/sessions/{id}/answer` | Answer its question `{text}` |
 | `POST /api/agent/sessions/{id}/approval` | `{decision: "allow" \| "deny"}` |
@@ -156,5 +165,6 @@ expiry, the scheduled-run note, routes.
 
 `tests/test_agent.py`: runs with a scripted model (plan, tools, result),
 questions, approvals (each tool call runs once), denial, Stop and Continue,
+the live text while the model writes,
 the step limit, failures, restart recovery, the database checkpointer, and
 the routes.

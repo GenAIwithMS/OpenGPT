@@ -3,14 +3,14 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeSanitize from 'rehype-sanitize';
 import {
-  Bot, CalendarClock, Check, ChevronRight, Circle, CheckCircle2, Loader2, MessageCircleQuestion, Play,
-  ShieldQuestion, Square, Wrench, X,
+  Bot, CalendarClock, Check, Copy, MessageCircleQuestion, ShieldQuestion, X, Loader2,
 } from 'lucide-react';
 import { agentService } from '../../services/api';
 import { markdownComponents } from '../MessageList';
 import { PickChips } from '../PickChip';
 import AgentInput from './AgentInput';
 import ApprovalQuestions from '../ApprovalCard';
+import WorkLog from './WorkLog';
 import { ScheduleDialog, SchedulesList } from './Schedules';
 
 const STATUS = {
@@ -35,19 +35,13 @@ export const StatusPill = ({ status }) => {
   return <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${s.className}`}>{s.label}</span>;
 };
 
-const Markdown = ({ children }) => (
-  <div className="prose prose-invert prose-sm max-w-none break-words">
+const Markdown = ({ children, small = false }) => (
+  <div className={`prose prose-invert max-w-none min-w-0 break-words ${small ? 'prose-sm' : ''}`}>
     <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeSanitize]} components={markdownComponents}>
       {children || ''}
     </ReactMarkdown>
   </div>
 );
-
-const pretty = (value) => {
-  if (value == null) return '';
-  if (typeof value === 'string') return value;
-  try { return JSON.stringify(value, null, 2); } catch { return String(value); }
-};
 
 // ---------------------------------------------------------------- new task
 
@@ -115,44 +109,27 @@ const UserBubble = ({ label, text, picks }) => (
   </div>
 );
 
-const Plan = ({ plan }) => (
-  <div className="rounded-xl border border-gray-700/70 p-3">
-    <p className="mb-2 text-xs font-medium uppercase tracking-wide text-gray-500">Plan</p>
-    <ol className="space-y-1.5">
-      {plan.steps.map((step, i) => (
-        <li key={i} className="flex items-start gap-2 text-sm">
-          {i < plan.completed
-            ? <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-green-300" />
-            : <Circle size={16} className="mt-0.5 shrink-0 text-gray-500" />}
-          <span className={i < plan.completed ? 'text-gray-400' : 'text-gray-100'}>{step}</span>
-        </li>
-      ))}
-    </ol>
-  </div>
-);
-
-const ToolStep = ({ call, result }) => {
-  const [open, setOpen] = useState(false);
-  const running = !result;
+// The agent's answer, like a chat reply, with Copy.
+const Answer = ({ text, streaming = false }) => {
+  const [copied, setCopied] = useState(false);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch { /* clipboard unavailable */ }
+  };
   return (
-    <div className="rounded-xl border border-gray-700/70 text-sm">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open}
-        className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-white/5">
-        {running ? <Loader2 size={14} className="animate-spin text-gray-400" />
-          : result.error ? <X size={14} className="text-red-300" /> : <Wrench size={14} className="text-gray-400" />}
-        <span className="min-w-0 flex-1 truncate text-gray-200">{call.label}</span>
-        <ChevronRight size={14} className={`text-gray-500 transition-transform ${open ? 'rotate-90' : ''}`} />
-      </button>
-      {open && (
-        <div className="space-y-2 border-t border-gray-700/70 px-3 py-2">
-          {call.args && Object.keys(call.args).length > 0 && (
-            <pre className="thin-scroll max-h-40 overflow-auto rounded-lg bg-black/30 p-2 font-mono text-[11px] text-gray-300">{pretty(call.args)}</pre>
-          )}
-          {result && (
-            <pre className="thin-scroll max-h-64 overflow-auto whitespace-pre-wrap rounded-lg bg-black/30 p-2 font-mono text-[11px] text-gray-300">{result.text}</pre>
-          )}
-        </div>
-      )}
+    <div className="group">
+      <Markdown>{text}</Markdown>
+      {streaming
+        ? <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-gray-400 align-middle" />
+        : text && (
+          <button type="button" onClick={copy} title="Copy"
+            className="mt-1 rounded-md p-1.5 text-gray-500 hover:bg-white/5 hover:text-gray-200">
+            {copied ? <Check size={15} /> : <Copy size={15} />}
+          </button>
+        )}
     </div>
   );
 };
@@ -259,51 +236,67 @@ const AgentApprovalCard = ({ approval, decision, current, sessionId, onChanged }
   );
 };
 
-// Turn the event list into timeline items: a tool call with its result, a
-// question with its answer, an approval with its decision.
+// Turn the event list into timeline items, like a chat: the user's task or
+// instruction, then the agent's work for it (plan, notes and tool calls, in
+// one folding log), then its answer. A question or an approval stands on its
+// own between pieces of work.
 function buildTimeline(events, session) {
   const items = [];
   const calls = new Map();
   let openQuestion = null;
   let openApproval = null;
-  // The plan sits where it was written, after the task or instruction it is
-  // for; later updates in the same turn change that box. A new instruction
-  // gets its own plan box.
-  let plan = null;
+  let turn = { plan: null, shown: false };   // the plan of the current task or instruction
+  let work = null;                           // the work log being filled
+  const workFor = (e) => {
+    if (!work) {
+      work = { key: `work-${e.seq}`, kind: 'work', steps: [], from: e.at, to: e.at, turn, showsPlan: !turn.shown };
+      turn.shown = true;
+      items.push(work);
+    }
+    work.to = e.at || work.to;
+    return work;
+  };
+  const endWork = () => { work = null; };
+
   for (const e of events) {
     const d = e.data || {};
     if (e.type === 'task' || e.type === 'instruction') {
-      plan = null;
+      endWork();
+      turn = { plan: null, shown: false };
       items.push({ key: e.seq, kind: 'user', label: e.type === 'task' ? 'Task' : 'Instruction', text: d.text, picks: d.picks });
     } else if (e.type === 'plan') {
-      if (plan) plan.plan = d;
-      else {
-        plan = { key: e.seq, kind: 'plan', plan: d };
-        items.push(plan);
-      }
-    }
-    else if (e.type === 'message') items.push({ key: e.seq, kind: 'message', text: d.text });
-    else if (e.type === 'tool_call') {
-      const item = { key: e.seq, kind: 'tool', call: d, result: null };
-      calls.set(d.id, item);
-      items.push(item);
+      turn.plan = d;
+      if (!turn.shown) workFor(e);
+      else if (work) work.to = e.at || work.to;
+    } else if (e.type === 'message') {
+      workFor(e).steps.push({ key: e.seq, kind: 'message', text: d.text });
+    } else if (e.type === 'tool_call') {
+      const step = { key: e.seq, kind: 'tool', call: d, result: null };
+      calls.set(d.id, step);
+      workFor(e).steps.push(step);
     } else if (e.type === 'tool_result') {
-      const item = calls.get(d.id);
-      if (item) item.result = d;
+      const step = calls.get(d.id);
+      if (step) step.result = d;
+      if (work) work.to = e.at || work.to;
     } else if (e.type === 'question') {
+      endWork();
       openQuestion = { key: e.seq, kind: 'question', question: d.question, answer: null };
       items.push(openQuestion);
     } else if (e.type === 'answer') {
       if (openQuestion) openQuestion.answer = d.text;
       openQuestion = null;
     } else if (e.type === 'approval') {
+      endWork();
       openApproval = { key: e.seq, kind: 'approval', approval: d, decision: null };
       items.push(openApproval);
     } else if (e.type === 'approval_done') {
       if (openApproval) openApproval.decision = d.decision;
       openApproval = null;
-    } else if (e.type === 'result') items.push({ key: e.seq, kind: 'result', text: d.text });
-    else if (e.type === 'status' && d.reason && ['stopped', 'failed', 'interrupted', 'expired'].includes(d.status)) {
+    } else if (e.type === 'result') {
+      endWork();
+      items.push({ key: e.seq, kind: 'result', text: d.text });
+    } else if (e.type === 'status' && d.reason && ['stopped', 'failed', 'interrupted', 'expired'].includes(d.status)) {
+      endWork();
       items.push({ key: e.seq, kind: 'note', status: d.status, text: d.reason });
     }
   }
@@ -315,6 +308,13 @@ function buildTimeline(events, session) {
       item.current = waiting === item.kind;
       break;
     }
+  }
+  // While the agent works, the last work log is live; if the turn has none
+  // yet (it just started, or an answer was just given), add an empty one.
+  if (session?.status === 'running' || session?.status === 'queued') {
+    const last = items[items.length - 1];
+    if (last?.kind === 'work') last.live = true;
+    else items.push({ key: 'work-live', kind: 'work', steps: [], live: true, turn: { plan: null }, showsPlan: false });
   }
   return items;
 }
@@ -356,11 +356,12 @@ const Session = ({ sessionId, onChanged }) => {
   const active = session && ACTIVE.has(session.status);
   useEffect(() => {
     if (!session) return undefined;
-    const timer = setInterval(() => load(), active ? 1500 : 5000);
+    const timer = setInterval(() => load(), active ? 1000 : 5000);
     return () => clearInterval(timer);
   }, [sessionId, active, !!session]);
 
-  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [events.length]);
+  const liveText = session?.live?.text || '';
+  useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [events.length, liveText.length > 0]);
 
   const items = useMemo(() => buildTimeline(events, session), [events, session]);
 
@@ -408,29 +409,23 @@ const Session = ({ sessionId, onChanged }) => {
         <ScheduleDialog initial={{ task: session.task }} onClose={() => setScheduling(false)} onSaved={() => {}} />
       )}
       <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto w-full max-w-3xl space-y-3 px-4 py-6">
+        <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6">
           {items.map((item) => {
-            if (item.kind === 'plan') return <Plan key={item.key} plan={item.plan} />;
             if (item.kind === 'user') return <UserBubble key={item.key} label={item.label} text={item.text} picks={item.picks} />;
-            if (item.kind === 'message') return <div key={item.key} className="text-gray-200"><Markdown>{item.text}</Markdown></div>;
-            if (item.kind === 'tool') return <ToolStep key={item.key} call={item.call} result={item.result} />;
-            if (item.kind === 'question') return <QuestionCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
-            if (item.kind === 'approval') return <AgentApprovalCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
-            if (item.kind === 'result') {
+            if (item.kind === 'work') {
               return (
-                <div key={item.key} className="rounded-xl border border-green-500/30 bg-green-500/5 p-4">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wide text-green-300">Result</p>
-                  <Markdown>{item.text}</Markdown>
-                </div>
+                <WorkLog key={item.key} plan={item.showsPlan ? item.turn.plan : null} steps={item.steps}
+                  from={item.from} to={item.to} live={!!item.live}
+                  reasoning={item.live ? session.live?.reasoning || '' : ''}
+                  starting={item.live && session.status === 'queued'} />
               );
             }
+            if (item.kind === 'question') return <QuestionCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
+            if (item.kind === 'approval') return <AgentApprovalCard key={item.key} {...item} sessionId={sessionId} onChanged={changed} />;
+            if (item.kind === 'result') return <Answer key={item.key} text={item.text} />;
             return <p key={item.key} className="text-center text-xs text-gray-500">{item.text}</p>;
           })}
-          {active && (
-            <p className="flex items-center gap-2 text-sm text-gray-400">
-              <Loader2 size={14} className="animate-spin" />{session.status === 'queued' ? 'Waiting to start' : 'Working'}
-            </p>
-          )}
+          {active && liveText.trim() && <Answer text={liveText} streaming />}
           <div ref={bottom} />
         </div>
       </div>

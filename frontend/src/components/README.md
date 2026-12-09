@@ -13,6 +13,7 @@ App
 │                          from project, Delete; Agent (with a badge); UserMenu
 ├─ agent/AgentView ────── the Agent page (/agent): new task, a session's timeline,
 │                          question and approval cards, Stop, Continue;
+│                          WorkLog (a turn's plan and tool calls, folding);
 │                          Schedules (schedule list and dialog)
 ├─ projects/ProjectView ── a project's page (/project/<id>): new chat box,
 │                          instructions, files, chats; NewProjectDialog,
