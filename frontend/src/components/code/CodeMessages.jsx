@@ -6,6 +6,7 @@ import { AlertTriangle, ChevronRight, StopCircle, Loader2, TerminalSquare } from
 import { markdownComponents } from '../MessageList';
 import ToolCard from './ToolCard';
 import ApprovalCard from './ApprovalCard';
+import UserBubble from '../UserBubble';
 
 // Finished thinking: one line that opens to the full text.
 const Reasoning = ({ text, live }) => {
@@ -77,8 +78,8 @@ const Assistant = memo(function Assistant({ message, approvals, onAnswer }) {
 const User = ({ message }) => (
   <div className="py-3 px-4">
     <div className="max-w-3xl mx-auto flex justify-end">
-      <div className="max-w-[80%] whitespace-pre-wrap break-words rounded-2xl bg-elevated px-4 py-3 text-gray-100">
-        {message.text}
+      <div className="flex max-w-[80%] min-w-0 justify-end">
+        <UserBubble text={message.text} />
       </div>
     </div>
   </div>

@@ -8,6 +8,7 @@ import { Loader2, Copy, Check, ThumbsUp, ThumbsDown, RotateCcw, Pencil, Bookmark
 import { PickChips } from './PickChip';
 import { OPEN_SETTINGS_EVENT } from './ModelPicker';
 import AttachmentCard from './AttachmentCard';
+import UserBubble from './UserBubble';
 import ThinkingIndicator from './ThinkingIndicator';
 import ResearchCard from './ResearchCard';
 import ReportCard from './ReportCard';
@@ -63,7 +64,7 @@ function UserActions({ content, onEdit }) {
   };
 
   return (
-    <div className="mt-2 flex items-center gap-1 justify-end">
+    <div className="flex items-center justify-end gap-0.5 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
       <button
         type="button"
         onClick={handleCopy}
@@ -475,7 +476,7 @@ const MessageItem = memo(function MessageItem({
         <div className="max-w-3xl mx-auto flex justify-end">
           <div className="w-full max-w-[80%]">
             <textarea
-              className="w-full resize-none rounded-lg border border-gray-600 bg-sunken p-3 text-sm text-gray-100 outline-none focus:border-gray-400"
+              className="w-full resize-none rounded-[20px] border border-white/10 bg-field px-4 py-3 text-[15px] leading-relaxed text-gray-100 outline-none transition-colors focus:border-white/20"
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
               rows={Math.min(12, editValue.split('\n').length + 1)}
@@ -494,16 +495,16 @@ const MessageItem = memo(function MessageItem({
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="px-3 py-1 text-xs rounded-md text-gray-300 hover:bg-white/[0.04]"
+                className="rounded-full px-3.5 py-1.5 text-sm text-gray-300 transition-colors hover:bg-white/[0.06] hover:text-gray-100"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={commitEdit}
-                className="px-3 py-1 text-xs rounded-md bg-blue-600 text-white hover:bg-blue-500"
+                className="rounded-full bg-white px-3.5 py-1.5 text-sm font-medium text-gray-900 transition-colors hover:bg-gray-200"
               >
-                Save
+                Send
               </button>
             </div>
           </div>
@@ -606,9 +607,9 @@ const MessageItem = memo(function MessageItem({
   if (isUser) {
     const attachments = message.attachments;
     return (
-      <div className="py-3 px-4">
+      <div className="group py-3 px-4">
         <div className="max-w-3xl mx-auto flex justify-end">
-          <div className="max-w-[80%] flex flex-col items-end gap-1">
+          <div className="max-w-[80%] min-w-0 flex flex-col items-end gap-1">
             {attachments && attachments.length > 0 && (
               <div className="flex flex-wrap justify-end gap-2.5 mb-1">
                 {attachments.map((att, i) => (
@@ -617,9 +618,7 @@ const MessageItem = memo(function MessageItem({
               </div>
             )}
             <PickChips picks={message.tools} />
-            <div className="px-4 py-3 rounded-2xl bg-elevated text-gray-100">
-              {bubbleInner}
-            </div>
+            <UserBubble text={message.content} />
             <UserActions
               content={message.content}
               onEdit={() => {

@@ -11,6 +11,7 @@ import { PickChips } from '../PickChip';
 import AgentInput from './AgentInput';
 import ApprovalQuestions from '../ApprovalCard';
 import WorkLog from './WorkLog';
+import Bubble from '../UserBubble';
 import { ScheduleDialog, SchedulesList } from './Schedules';
 
 const STATUS = {
@@ -102,9 +103,8 @@ const NewTask = ({ onCreated }) => {
 const UserBubble = ({ label, text, picks }) => (
   <div className="flex flex-col items-end gap-1">
     <PickChips picks={picks} />
-    <div className="max-w-[85%] rounded-2xl bg-elevated px-4 py-2.5 text-sm text-gray-100">
-      {label && <p className="mb-0.5 text-xs text-gray-400">{label}</p>}
-      {text && <p className="whitespace-pre-wrap break-words">{text}</p>}
+    <div className="flex max-w-[85%] min-w-0 justify-end">
+      <Bubble text={text} label={label} />
     </div>
   </div>
 );
