@@ -288,11 +288,11 @@ const DeveloperPage = () => {
       <Section title="Providers">
         <div className="mb-3 flex flex-wrap justify-end gap-2">
           <button type="button" onClick={() => setFindingLocal(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/5">
+            className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.04]">
             <Search size={14} /> Find local models
           </button>
           <button type="button" onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/5">
+            className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.04]">
             <Plus size={14} /> Add provider
           </button>
         </div>

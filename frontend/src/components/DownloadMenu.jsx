@@ -55,7 +55,7 @@ const DownloadMenu = ({ content, placement = 'up', buttonClassName = '' }) => {
         aria-expanded={open}
         aria-label="Download report"
         title="Download"
-        className={`flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100 ${open ? 'bg-white/10 text-gray-100' : ''} ${buttonClassName}`}
+        className={`flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.07] hover:text-gray-100 ${open ? 'bg-white/10 text-gray-100' : ''} ${buttonClassName}`}
       >
         <Download size={16} />
       </button>
@@ -63,7 +63,7 @@ const DownloadMenu = ({ content, placement = 'up', buttonClassName = '' }) => {
       {open && (
         <div
           role="menu"
-          className={`animate-menu-in absolute right-0 z-50 w-40 rounded-xl border border-gray-700/80 bg-[#2a2b32] p-1 shadow-2xl shadow-black/40 ${
+          className={`animate-menu-in absolute right-0 z-50 w-40 rounded-xl border border-white/10 bg-elevated p-1 shadow-2xl shadow-black/40 ${
             placement === 'down' ? 'top-full mt-2 origin-top-right' : 'bottom-full mb-2 origin-bottom-right'
           }`}
         >
@@ -74,7 +74,7 @@ const DownloadMenu = ({ content, placement = 'up', buttonClassName = '' }) => {
               role="menuitem"
               disabled={busy !== null}
               onClick={() => handleDownload(key)}
-              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-gray-100 transition-colors hover:bg-gray-700/70 disabled:opacity-60"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-left text-sm text-gray-100 transition-colors hover:bg-white/[0.04] disabled:opacity-60"
             >
               {busy === key ? (
                 <Loader2 size={16} className="shrink-0 animate-spin text-gray-400" />

@@ -28,7 +28,7 @@ const readWidth = () => {
 };
 
 const iconButton =
-  'flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/10 hover:text-gray-100 disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gray-400';
+  'flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/[0.07] hover:text-gray-100 disabled:opacity-40 disabled:hover:bg-transparent disabled:hover:text-gray-400';
 
 const Tab = ({ active, onClick, children }) => (
   <button
@@ -198,7 +198,7 @@ const ResearchPanel = ({ message, view, onViewChange, onClose, onSaveReport }) =
               type="button"
               onClick={() => setEditing(false)}
               disabled={saving}
-              className="rounded-lg px-3 py-1.5 text-xs text-gray-300 transition-colors hover:bg-white/10"
+              className="rounded-lg px-3 py-1.5 text-xs text-gray-300 transition-colors hover:bg-white/[0.07]"
             >
               Cancel
             </button>
@@ -243,7 +243,7 @@ const ResearchPanel = ({ message, view, onViewChange, onClose, onSaveReport }) =
             <button
               type="button"
               onClick={() => onViewChange('activity')}
-              className="mt-2 rounded-full border border-gray-600 px-3 py-1 text-xs text-gray-300 transition-colors hover:bg-white/5"
+              className="mt-2 rounded-full border border-gray-600 px-3 py-1 text-xs text-gray-300 transition-colors hover:bg-white/[0.04]"
             >
               View activity
             </button>

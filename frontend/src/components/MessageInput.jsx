@@ -299,7 +299,7 @@ const MessageInput = ({
                   className={[
                     "relative after:absolute after:-inset-1 after:content-[''] [@media(hover:hover)]:after:hidden flex-shrink-0 flex items-center justify-center w-9 h-9 rounded-full text-gray-400",
                     "transition-colors duration-150 ease-out",
-                    "hover:text-gray-100 hover:bg-gray-700",
+                    "hover:text-gray-100 hover:bg-white/[0.06]",
                     "focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70",
                     "active:scale-90",
                     showPlusMenu ? "bg-gray-700 text-gray-100 rotate-45" : "",
@@ -316,7 +316,7 @@ const MessageInput = ({
                   role="menu"
                   aria-label="Add"
                   onKeyDown={handleMenuKeyDown}
-                  className="absolute bottom-full left-0 mb-3 w-48 origin-bottom-left rounded-xl bg-[#2a2b32] border border-gray-700/80 shadow-2xl shadow-black/40 p-1 z-50 animate-menu-in"
+                  className="absolute bottom-full left-0 mb-3 w-48 origin-bottom-left rounded-xl bg-elevated border border-gray-700/80 shadow-2xl shadow-black/40 p-1 z-50 animate-menu-in"
                   style={{ transformOrigin: "bottom left" }}
                 >
                   {menuActions.map((action, index) => {
@@ -405,7 +405,7 @@ const MessageInput = ({
               disabled={!showStop && (!message.trim() || disabled)}
               title={showStop ? "Stop generating" : "Send message"}
               aria-label={showStop ? "Stop generating" : "Send message"}
-              className="relative after:absolute after:-inset-1.5 after:content-[''] [@media(hover:hover)]:after:hidden flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:bg-gray-500 disabled:text-gray-800"
+              className="relative after:absolute after:-inset-1.5 after:content-[''] [@media(hover:hover)]:after:hidden flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-900 transition-colors hover:bg-gray-200 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-gray-500"
             >
               {showStop ? <Square size={13} fill="currentColor" /> : <ArrowUp size={16} />}
             </button>

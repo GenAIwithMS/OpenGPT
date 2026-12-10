@@ -6,7 +6,7 @@ import { settingsService } from '../../services/api';
 
 const LIMITS = { nickname: 50, occupation: 100, about: 2000, instructions: 4000 };
 const inputClass =
-  'w-full rounded-lg border border-gray-600 bg-[#26272e] px-3 py-2 text-sm text-gray-100 placeholder-gray-500 outline-none transition-colors focus:border-gray-400';
+  'w-full rounded-lg border border-gray-600 bg-field px-3 py-2 text-sm text-gray-100 placeholder-gray-500 outline-none transition-colors focus:border-gray-400';
 
 const Field = ({ id, label, children, count, limit }) => (
   <div>
@@ -78,7 +78,7 @@ const ProfileTab = ({ settings, save }) => {
         </button>
         {dirty && status !== 'saving' && (
           <button type="button" onClick={() => { setForm(saved); setStatus(null); }}
-            className="rounded-lg px-3 py-1.5 text-sm text-gray-300 hover:bg-white/5">Discard</button>
+            className="rounded-lg px-3 py-1.5 text-sm text-gray-300 hover:bg-white/[0.04]">Discard</button>
         )}
         {status === 'saved' && !dirty && (
           <span className="flex items-center gap-1 text-xs text-green-300"><Check size={13} /> Saved</span>

@@ -35,7 +35,7 @@ const PRIMARY = ACTIONS.slice(0, 2);
 const MORE = ACTIONS.slice(2);
 
 const actionButton =
-  'inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/10';
+  'inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/[0.07]';
 
 /**
  * @param {object} props
@@ -145,7 +145,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
     >
       <div className="relative flex flex-col items-center">
         {showPanel && (
-          <div className="absolute bottom-full left-1/2 mb-2 w-[340px] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-xl border border-gray-700 bg-[#1a1b1e] p-3 shadow-xl animate-menu-in">
+          <div className="absolute bottom-full left-1/2 mb-2 w-[340px] max-w-[calc(100vw-32px)] -translate-x-1/2 rounded-xl border border-gray-700 bg-sunken p-3 shadow-xl animate-menu-in">
             {mode === 'running' ? (
               <div className="flex items-center gap-2 text-xs text-gray-300">
                 <Loader2 size={13} className="animate-spin" />
@@ -161,7 +161,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
         )}
 
         <div
-          className="flex h-9 items-center gap-0.5 rounded-full border border-gray-700 bg-[#2a2b32] px-1.5 text-gray-100 shadow-xl animate-menu-in"
+          className="flex h-9 items-center gap-0.5 rounded-full border border-gray-700 bg-elevated px-1.5 text-gray-100 shadow-xl animate-menu-in"
           role="toolbar"
           aria-label="Selection actions"
         >
@@ -227,7 +227,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
                   aria-label={expanded ? 'Show fewer actions' : 'Show more actions'}
                   aria-expanded={expanded}
                   onClick={() => setExpanded((v) => !v)}
-                  className="flex size-7 shrink-0 items-center justify-center rounded-full text-gray-200 transition-colors hover:bg-white/10 active:scale-95"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full text-gray-200 transition-colors hover:bg-white/[0.07] active:scale-95"
                 >
                   <ChevronDown
                     size={15}
@@ -260,7 +260,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/10"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/[0.07]"
               >
                 <X size={14} aria-hidden="true" />
                 Discard
@@ -273,7 +273,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
                   const last = lastRunRef.current;
                   run(last.action, last.instruction, 'rewrite', last.busy);
                 }}
-                className="flex size-7 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/10 hover:text-gray-100 active:scale-95"
+                className="flex size-7 shrink-0 items-center justify-center rounded-full text-gray-300 transition-colors hover:bg-white/[0.07] hover:text-gray-100 active:scale-95"
               >
                 <RefreshCw size={14} aria-hidden="true" />
               </button>
@@ -285,7 +285,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
               <button
                 type="button"
                 onClick={copy}
-                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/10"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/[0.07]"
               >
                 <Copy size={14} aria-hidden="true" />
                 Copy
@@ -293,7 +293,7 @@ const SelectionActions = ({ selectedText, x, y, onApply, onClose }) => {
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/10"
+                className="inline-flex h-7 shrink-0 items-center gap-1 rounded-full px-2.5 text-[12.5px] text-gray-200 transition-colors hover:bg-white/[0.07]"
               >
                 <X size={14} aria-hidden="true" />
                 Close

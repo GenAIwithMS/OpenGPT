@@ -72,7 +72,7 @@ function PromptInput({
         <div
           onClick={handleClick}
           className={cn(
-            "border-[#565869] bg-[#40414f] relative cursor-text rounded-3xl border p-2 shadow-sm",
+            "border-white/10 bg-field relative cursor-text rounded-3xl border p-2 shadow-sm shadow-black/40 transition-colors hover:border-white/15 focus-within:border-white/20",
             disabled && "cursor-not-allowed opacity-60",
             className
           )}

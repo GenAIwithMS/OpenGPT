@@ -32,7 +32,7 @@ const ApprovalCard = ({ approval, onAnswer }) => {
       role="group"
       aria-label={`Approval: ${title}`}
       className={`not-prose my-3 rounded-lg border text-sm ${
-        decided ? 'border-gray-700/80 bg-[#1f2026]' : 'border-amber-500/40 bg-amber-500/5'
+        decided ? 'border-gray-700/80 bg-surface' : 'border-amber-500/40 bg-amber-500/5'
       }`}
     >
       <div className="flex items-center gap-2 px-3 pt-3">
@@ -92,7 +92,7 @@ const ApprovalCard = ({ approval, onAnswer }) => {
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="Tell the agent why or what to do instead (optional)"
                 aria-label="Reason for denying"
-                className="min-w-0 flex-1 rounded-md border border-gray-600 bg-[#1a1b1e] px-2.5 py-1.5 text-sm text-gray-100 outline-none focus:border-gray-400"
+                className="min-w-0 flex-1 rounded-md border border-gray-600 bg-sunken px-2.5 py-1.5 text-sm text-gray-100 outline-none focus:border-gray-400"
               />
               <div className="flex gap-2">
                 <button type="submit" disabled={busy}
@@ -100,7 +100,7 @@ const ApprovalCard = ({ approval, onAnswer }) => {
                   Deny
                 </button>
                 <button type="button" onClick={() => setDenying(false)}
-                  className="rounded-md px-3 py-1.5 text-sm text-gray-300 hover:bg-white/5">
+                  className="rounded-md px-3 py-1.5 text-sm text-gray-300 hover:bg-white/[0.04]">
                   Cancel
                 </button>
               </div>
@@ -113,7 +113,7 @@ const ApprovalCard = ({ approval, onAnswer }) => {
               </button>
               <button type="button" disabled={busy} onClick={() => onAnswer(approval.id, 'always')}
                 title={`Saved for this project; you can revoke it later`}
-                className="rounded-md border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/5 disabled:opacity-60">
+                className="rounded-md border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/[0.04] disabled:opacity-60">
                 Always allow {approval.always}
               </button>
               <button type="button" disabled={busy} onClick={() => setDenying(true)}

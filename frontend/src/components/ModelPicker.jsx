@@ -178,7 +178,7 @@ const ModelPicker = ({ page, disabled = false }) => {
     <>
       <div ref={panel} role="menu" aria-label="Choose a model" onKeyDown={panelKeys}
         style={{ position: 'fixed', top: pos?.top ?? -9999, left: pos?.left ?? -9999 }}
-        className="animate-menu-in z-[80] w-80 rounded-2xl border border-gray-700/80 bg-[#2a2b32] p-1.5 shadow-2xl shadow-black/50">
+        className="animate-menu-in z-[80] w-80 rounded-2xl border border-white/10 bg-elevated p-1.5 shadow-2xl shadow-black/50">
         <Row title="Auto" text="Picks a model for each message" selected={isAuto} onClick={() => pick(AUTO)}
           onMouseEnter={() => setMore(false)} />
         {!data && !error && <p className="px-3 py-2 text-xs text-gray-500">Loading models…</p>}
@@ -213,13 +213,13 @@ const ModelPicker = ({ page, disabled = false }) => {
       {more && (
         <div ref={sub} role="menu" aria-label="More models" onKeyDown={subKeys}
           style={{ position: 'fixed', top: subPos?.top ?? -9999, left: subPos?.left ?? -9999 }}
-          className="animate-menu-in z-[80] flex max-h-[min(24rem,70vh)] w-72 flex-col rounded-2xl border border-gray-700/80 bg-[#2a2b32] p-1.5 shadow-2xl shadow-black/50">
+          className="animate-menu-in z-[80] flex max-h-[min(24rem,70vh)] w-72 flex-col rounded-2xl border border-white/10 bg-elevated p-1.5 shadow-2xl shadow-black/50">
           {others.length + featured.length > 8 && (
             <div className="relative px-1 pb-1.5">
               <Search size={13} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-[60%] text-gray-500" />
               <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search models"
                 aria-label="Search models"
-                className="w-full rounded-lg border border-gray-600 bg-[#26272e] py-1.5 pl-7 pr-2 text-xs text-gray-100 placeholder-gray-500 outline-none focus:border-gray-400" />
+                className="w-full rounded-lg border border-gray-600 bg-field py-1.5 pl-7 pr-2 text-xs text-gray-100 placeholder-gray-500 outline-none focus:border-gray-400" />
             </div>
           )}
           <div className="thin-scroll min-h-0 flex-1 overflow-y-auto">
@@ -239,7 +239,7 @@ const ModelPicker = ({ page, disabled = false }) => {
       <button ref={button} type="button" onClick={() => (open ? close() : setOpen(true))} disabled={disabled}
         aria-haspopup="menu" aria-expanded={open} aria-label={`Model: ${isAuto ? 'Auto' : choice}`}
         title={isAuto ? 'Auto: picks a model for each message' : choice}
-        className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] [@media(hover:hover)]:after:hidden flex h-8 max-w-[12rem] items-center gap-1 rounded-lg px-2.5 text-sm text-gray-300 transition-colors hover:bg-white/10 hover:text-gray-100 disabled:opacity-50 ${
+        className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-[''] [@media(hover:hover)]:after:hidden flex h-8 max-w-[12rem] items-center gap-1 rounded-lg px-2.5 text-sm text-gray-300 transition-colors hover:bg-white/[0.07] hover:text-gray-100 disabled:opacity-50 ${
           open ? 'bg-white/10 text-gray-100' : ''}`}>
         <span className="truncate">{isAuto ? 'Auto' : shortName(choice)}</span>
         <ChevronDown size={14} className={`shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />

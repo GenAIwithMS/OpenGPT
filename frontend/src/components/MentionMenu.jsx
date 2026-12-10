@@ -31,7 +31,7 @@ export default function MentionMenu({ trigger, items, activeIndex, loading, onPi
 
   return (
     <div
-      className="absolute bottom-full left-0 right-0 mb-2 rounded-xl bg-[#2a2b32] border border-gray-700/80 shadow-2xl shadow-black/40 p-1 z-50 animate-menu-in"
+      className="absolute bottom-full left-0 right-0 mb-2 rounded-xl bg-elevated border border-gray-700/80 shadow-2xl shadow-black/40 p-1 z-50 animate-menu-in"
       onMouseDown={(e) => e.preventDefault() /* keep the caret in the box */}
     >
       <div className="flex items-center justify-between px-2.5 pt-1.5 pb-1 text-xs text-gray-400">

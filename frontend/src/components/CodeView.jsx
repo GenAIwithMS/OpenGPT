@@ -28,7 +28,7 @@ const Composer = ({ onSend, onStop, working, disabled, placeholder }) => {
             onClick={working ? onStop : submit}
             disabled={!working && (disabled || !value.trim())}
             aria-label={working ? 'Stop the agent' : 'Send'}
-            className="relative after:absolute after:-inset-1.5 after:content-[''] [@media(hover:hover)]:after:hidden flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-900 transition-colors hover:bg-gray-200 disabled:bg-gray-500 disabled:text-gray-800"
+            className="relative after:absolute after:-inset-1.5 after:content-[''] [@media(hover:hover)]:after:hidden flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-900 transition-colors hover:bg-gray-200 disabled:bg-white/10 disabled:text-gray-500"
           >
             {working ? <Square size={13} fill="currentColor" /> : <ArrowUp size={16} />}
           </button>

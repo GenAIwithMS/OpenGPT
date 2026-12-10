@@ -32,6 +32,13 @@ npm run build    # the check to run before you finish (there is no lint step)
 - **Settings pages** use the pieces in `settings/controls.jsx`: `PageHeader`,
   `Section`, `Row`, `Toggle`, `Select`, `Modal`, `inputClass`. Don't make a
   new modal or input style.
+- **Colors** come from `tailwind.config.js`: a dark black theme where `gray-*`
+  is a neutral scale and the surfaces are named, from the page up:
+  `chat-bg`, `sidebar-bg`, `sunken` (code), `surface` (cards), `field`
+  (inputs), `elevated` (menus, dialogs). Don't write hex values in classes.
+  Hovers are a faint tint (`hover:bg-white/[0.04]` for rows,
+  `[0.06]`–`[0.07]` for menu items and icon buttons); borders on popups are
+  `border-white/10`.
 - **Popups and menus animate in**: windows use `animate-backdrop-in` on the
   overlay and `animate-dialog-in` on the panel; menus use `animate-menu-in`
   with an `origin-*` class on the side of their button (`src/index.css`).

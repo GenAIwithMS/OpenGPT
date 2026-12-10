@@ -130,14 +130,14 @@ const SearchPalette = ({ threads, onClose, onOpenChat, onOpenProject, onOpenSess
   return (
     <div className="animate-backdrop-in fixed inset-0 z-[70] flex items-start justify-center bg-black/50 px-4 pt-[8vh]" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label="Search" onClick={(e) => e.stopPropagation()}
-        className="animate-dialog-in flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-gray-700/80 bg-[#2a2b32] shadow-2xl shadow-black/50">
+        className="animate-dialog-in flex max-h-[80vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-elevated shadow-2xl shadow-black/50">
         <div className="px-5 pt-4">
           <div className="flex items-center gap-3">
             <input ref={input} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onKeyDown}
               placeholder="Search" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="search-results"
               className="min-w-0 flex-1 bg-transparent py-1 text-base text-gray-100 placeholder-gray-500 outline-none" />
             <button type="button" onClick={onClose} aria-label="Close search"
-              className="rounded-lg p-1 text-gray-400 hover:bg-white/5 hover:text-gray-200">
+              className="rounded-lg p-1 text-gray-400 hover:bg-white/[0.04] hover:text-gray-200">
               <X size={18} />
             </button>
           </div>

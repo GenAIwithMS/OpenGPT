@@ -23,15 +23,15 @@ const UserMenu = ({ displayName, onOpenSettings, collapsed = false }) => {
   }, [open]);
 
   const choose = (section) => { setOpen(false); onOpenSettings(section); };
-  const item = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-gray-700';
+  const item = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/[0.06]';
 
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
         title={collapsed ? displayName : undefined}
         className={collapsed
-          ? 'flex h-10 w-10 items-center justify-center rounded-xl hover:bg-gray-700'
-          : 'flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-gray-700/70'}>
+          ? 'flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/[0.06]'
+          : 'flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-white/[0.04]'}>
         <Avatar name={displayName} />
         {!collapsed && (
           <>
@@ -43,7 +43,7 @@ const UserMenu = ({ displayName, onOpenSettings, collapsed = false }) => {
 
       {open && (
         <div role="menu"
-          className={`animate-menu-in absolute z-50 w-60 rounded-xl border border-gray-700/80 bg-[#2a2b32] p-1 shadow-2xl shadow-black/40 ${
+          className={`animate-menu-in absolute z-50 w-60 rounded-xl border border-white/10 bg-elevated p-1 shadow-2xl shadow-black/40 ${
             collapsed ? 'bottom-0 left-full ml-2 origin-bottom-left' : 'bottom-full left-0 mb-2 origin-bottom-left'
           }`}>
           <div className="flex items-center gap-2.5 px-3 py-2">

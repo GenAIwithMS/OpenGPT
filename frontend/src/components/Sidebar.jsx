@@ -266,9 +266,9 @@ const Sidebar = ({
                       key={thread.thread_id}
                       data-thread-menu
                       className={`
-                        group relative flex items-center gap-2 ${nested ? 'pl-9 pr-3' : 'px-3'} py-2 rounded-xl cursor-pointer
+                        group relative flex items-center gap-2 ${nested ? 'pl-9 pr-3' : 'px-3'} py-1.5 rounded-lg cursor-pointer
                         transition-colors duration-100 outline-none focus-visible:ring-2 focus-visible:ring-white/50
-                        ${isActive ? 'bg-gray-700/90' : 'hover:bg-gray-700/60'}
+                        ${isActive ? 'bg-white/[0.07] text-white' : 'text-gray-200 hover:bg-white/[0.04] hover:text-white'}
                       `}
                       role={isEditing ? undefined : 'button'}
                       tabIndex={isEditing ? undefined : 0}
@@ -321,7 +321,7 @@ const Sidebar = ({
                             onClick={(e) => toggleMenu(e, thread.thread_id)}
                             aria-label="Chat options"
                             className={`
-                              shrink-0 p-1.5 -my-1 rounded-md text-gray-300 hover:bg-gray-600 opacity-0
+                              shrink-0 p-1.5 -my-1 rounded-md text-gray-300 hover:bg-white/[0.08] opacity-0
                               group-hover:opacity-100 focus:opacity-100 transition-opacity
                               [@media(hover:none)]:opacity-100
                               ${openMenuId === thread.thread_id ? 'opacity-100' : ''}
@@ -333,24 +333,24 @@ const Sidebar = ({
                           {openMenuId === thread.thread_id && (
                             <div
                               style={threadMenuStyle}
-                              className="fixed w-52 bg-gray-800 rounded-xl shadow-xl shadow-black/40 z-50 p-1 border border-gray-700/70 animate-menu-in origin-top-right"
+                              className="fixed w-52 bg-elevated rounded-xl shadow-2xl shadow-black/60 z-50 p-1 border border-white/10 animate-menu-in origin-top-right"
                               onClick={(e) => e.stopPropagation()}
                             >
                               {onMoveThread && (
                                 <button onClick={() => { setOpenMenuId(null); copyLink(thread.thread_id, `/chat/${encodeURIComponent(thread.thread_id)}`); }}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg">
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg">
                                   <Share size={14} />
                                   <span>Share</span>
                                 </button>
                               )}
                               <button onClick={() => handleRename(thread.thread_id, thread.title)}
-                                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg">
+                                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg">
                                 <Edit2 size={14} />
                                 <span>Rename</span>
                               </button>
                               {onPinThread && (
                                 <button onClick={() => { setOpenMenuId(null); onPinThread(thread.thread_id, !thread.pinned); }}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg">
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg">
                                   {thread.pinned ? <PinOff size={14} /> : <Pin size={14} />}
                                   <span>{thread.pinned ? 'Unpin chat' : 'Pin chat'}</span>
                                 </button>
@@ -366,7 +366,7 @@ const Sidebar = ({
                                     onClick={() => setMovingThreadId(movingThreadId === thread.thread_id ? null : thread.thread_id)}
                                     aria-haspopup="menu"
                                     aria-expanded={movingThreadId === thread.thread_id}
-                                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg ${movingThreadId === thread.thread_id ? 'bg-gray-700' : ''}`}
+                                    className={`w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg ${movingThreadId === thread.thread_id ? 'bg-gray-700' : ''}`}
                                   >
                                     <FolderInput size={14} />
                                     <span className="flex-1 text-left">Move to project</span>
@@ -375,10 +375,10 @@ const Sidebar = ({
                                   {movingThreadId === thread.thread_id && (
                                     /* pl-2 bridges the gap so the pointer can cross into the submenu */
                                     <div className="absolute left-full -top-1 pl-2 z-50">
-                                      <div className="w-52 max-h-64 overflow-y-auto overflow-x-hidden thin-scroll bg-gray-800 rounded-xl shadow-xl shadow-black/40 p-1 border border-gray-700/70 animate-menu-in origin-top-left">
+                                      <div className="w-52 max-h-64 overflow-y-auto overflow-x-hidden thin-scroll bg-elevated rounded-xl shadow-2xl shadow-black/60 p-1 border border-white/10 animate-menu-in origin-top-left">
                                         {(projects || []).filter((p) => p.id !== thread.project_id).map((p) => (
                                           <button key={p.id} onClick={() => moveThread(thread.thread_id, p.id)}
-                                            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg">
+                                            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg">
                                             <Folder size={14} className="shrink-0" />
                                             <span className="truncate">{p.name}</span>
                                           </button>
@@ -392,7 +392,7 @@ const Sidebar = ({
                                             setMovingThreadId(null);
                                             onNewProject(thread.thread_id);
                                           }}
-                                          className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg"
+                                          className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg"
                                         >
                                           <FolderPlus size={14} className="shrink-0" />
                                           <span>New project</span>
@@ -404,13 +404,13 @@ const Sidebar = ({
                               )}
                               {onMoveThread && thread.project_id && (
                                 <button onClick={() => moveThread(thread.thread_id, null)}
-                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg">
+                                  className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg">
                                   <FolderMinus size={14} />
                                   <span>Remove from project</span>
                                 </button>
                               )}
                               <button onClick={() => handleDelete(thread.thread_id)}
-                                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-gray-700 rounded-lg">
+                                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-white/[0.06] rounded-lg">
                                 <Trash2 size={14} />
                                 <span>Delete</span>
                               </button>
@@ -443,7 +443,7 @@ const Sidebar = ({
         className={`
           fixed lg:static inset-y-0 left-0 z-40
           ${isCollapsed ? 'w-[60px] lg:w-[60px]' : 'w-64 lg:w-64'}
-          bg-sidebar-bg text-white flex flex-col
+          bg-sidebar-bg text-white flex flex-col border-r border-white/[0.06]
           transform transition-[transform,width] duration-300 ease-in-out will-change-[transform,width]
           ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -452,7 +452,7 @@ const Sidebar = ({
         <button
           onClick={toggleSidebar}
           aria-label="Close sidebar"
-          className="lg:hidden absolute top-3 right-3 z-50 p-2 rounded-xl text-gray-300 hover:text-white hover:bg-gray-700 transition-colors"
+          className="lg:hidden absolute top-3 right-3 z-50 p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/[0.06] transition-colors"
         >
           <X size={20} />
         </button>
@@ -464,7 +464,7 @@ const Sidebar = ({
             <button
               onClick={() => onToggleCollapse?.()}
               title="OpenGPT — click to expand"
-              className="group/brand relative flex items-center justify-center w-9 h-9 mb-2 text-lg font-semibold text-white select-none rounded-xl hover:bg-gray-700 transition-colors"
+              className="group/brand relative flex items-center justify-center w-9 h-9 mb-2 text-lg font-semibold text-white select-none rounded-xl hover:bg-white/[0.06] transition-colors"
             >
               <LogoMark size={20} className="group-hover/brand:opacity-0 transition-opacity" />
               <PanelLeftOpen
@@ -476,7 +476,7 @@ const Sidebar = ({
             <button
               onClick={onNewThread}
               title="New chat"
-              className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-700 transition-colors mt-1"
+              className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/[0.06] transition-colors mt-1"
             >
               <Plus size={20} />
             </button>
@@ -484,7 +484,7 @@ const Sidebar = ({
             <button
               onClick={onOpenSearch}
               title="Search chats"
-              className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-700 transition-colors mt-1"
+              className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/[0.06] transition-colors mt-1"
             >
               <SearchIcon size={18} />
             </button>
@@ -494,7 +494,7 @@ const Sidebar = ({
               title="Code"
               aria-current={isCodeActive ? 'page' : undefined}
               className={`flex items-center justify-center w-10 h-10 rounded-xl transition-colors mt-1 ${
-                isCodeActive ? 'bg-gray-700/90' : 'hover:bg-gray-700'
+                isCodeActive ? 'bg-white/[0.07]' : 'hover:bg-white/[0.06]'
               }`}
             >
               <Code2 size={18} />
@@ -506,7 +506,7 @@ const Sidebar = ({
                 title={agentNeedsYou ? `Agent: ${agentNeedsYou} waiting for you` : 'Agent'}
                 aria-current={isAgentActive ? 'page' : undefined}
                 className={`relative flex items-center justify-center w-10 h-10 rounded-xl transition-colors mt-1 ${
-                  isAgentActive ? 'bg-gray-700/90' : 'hover:bg-gray-700'
+                  isAgentActive ? 'bg-white/[0.07]' : 'hover:bg-white/[0.06]'
                 }`}
               >
                 <Bot size={18} />
@@ -518,7 +518,7 @@ const Sidebar = ({
               <button
                 onClick={() => onToggleCollapse?.()}
                 title="Projects"
-                className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-gray-700 transition-colors mt-1"
+                className="flex items-center justify-center w-10 h-10 rounded-xl hover:bg-white/[0.06] transition-colors mt-1"
               >
                 <Folder size={18} />
               </button>
@@ -537,7 +537,7 @@ const Sidebar = ({
               <button
                 onClick={() => onToggleCollapse?.()}
                 title="Close sidebar"
-                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 hover:text-white hover:bg-gray-700 transition-colors shrink-0"
+                className="hidden lg:flex items-center justify-center w-9 h-9 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors shrink-0"
               >
                 <PanelLeftClose size={18} />
               </button>
@@ -547,7 +547,7 @@ const Sidebar = ({
             <div className="flex items-center gap-1 px-2 pt-1">
               <button
                 onClick={onNewThread}
-                className="group flex items-center gap-2.5 flex-1 px-3 py-2.5 rounded-xl hover:bg-gray-700/80 transition-colors text-left"
+                className="group flex items-center gap-2.5 flex-1 px-3 py-2 rounded-lg hover:bg-white/[0.04] transition-colors text-left"
                 title="New chat"
               >
                 <span className="flex items-center justify-center w-5 h-5 shrink-0">
@@ -564,8 +564,8 @@ const Sidebar = ({
                 onClick={onOpenSearch}
                 aria-haspopup="dialog"
                 className="
-                  flex w-full items-center gap-2 px-3 py-2 rounded-xl text-left
-                  bg-transparent border border-transparent hover:bg-gray-700/60
+                  flex w-full items-center gap-2 px-3 py-2 rounded-lg text-left
+                  bg-transparent border border-transparent hover:bg-white/[0.04]
                   transition-colors
                 "
               >
@@ -580,8 +580,8 @@ const Sidebar = ({
                 onClick={onOpenCode}
                 aria-current={isCodeActive ? 'page' : undefined}
                 className={`
-                  flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl transition-colors text-left
-                  ${isCodeActive ? 'bg-gray-700/90' : 'hover:bg-gray-700/80'}
+                  flex items-center gap-2.5 w-full px-3 py-2 rounded-lg transition-colors text-left
+                  ${isCodeActive ? 'bg-white/[0.07] text-white' : 'text-gray-200 hover:bg-white/[0.04] hover:text-white'}
                 `}
                 title="Code"
               >
@@ -599,8 +599,8 @@ const Sidebar = ({
                   onClick={onOpenAgent}
                   aria-current={isAgentActive ? 'page' : undefined}
                   className={`
-                    flex items-center gap-2.5 w-full px-3 py-2.5 rounded-xl transition-colors text-left
-                    ${isAgentActive ? 'bg-gray-700/90' : 'hover:bg-gray-700/80'}
+                    flex items-center gap-2.5 w-full px-3 py-2 rounded-lg transition-colors text-left
+                    ${isAgentActive ? 'bg-white/[0.07] text-white' : 'text-gray-200 hover:bg-white/[0.04] hover:text-white'}
                   `}
                   title="Agent"
                 >
@@ -649,7 +649,7 @@ const Sidebar = ({
                       onClick={() => onNewProject()}
                       title="New project"
                       aria-label="New project"
-                      className="ml-auto p-1 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 transition-colors"
+                      className="ml-auto p-1 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors"
                     >
                       <Plus size={16} />
                     </button>
@@ -682,9 +682,9 @@ const Sidebar = ({
                                 if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clickProject(project.id); }
                               }}
                               className={`
-                                group relative flex items-center gap-2.5 px-3 py-2 rounded-xl cursor-pointer transition-colors
+                                group relative flex items-center gap-2.5 px-3 py-1.5 rounded-lg cursor-pointer transition-colors
                                 outline-none focus-visible:ring-2 focus-visible:ring-white/50
-                                ${isCurrent && !currentThreadId ? 'bg-gray-700/90' : 'hover:bg-gray-700/60'}
+                                ${isCurrent && !currentThreadId ? 'bg-white/[0.07] text-white' : 'text-gray-200 hover:bg-white/[0.04] hover:text-white'}
                               `}
                             >
                               <FolderIcon size={16} className="shrink-0 text-gray-400" />
@@ -732,7 +732,7 @@ const Sidebar = ({
                                         setOpenMenuId(openMenuId === menuId ? null : menuId);
                                       }}
                                       aria-label="Project options"
-                                      className="p-1 rounded-md text-gray-300 hover:bg-gray-600"
+                                      className="p-1 rounded-md text-gray-300 hover:bg-white/[0.08]"
                                     >
                                       <MoreHorizontal size={15} />
                                     </button>
@@ -741,7 +741,7 @@ const Sidebar = ({
                                       onClick={(e) => { e.stopPropagation(); onNewProjectChat(project.id); closeOnMobile(); }}
                                       title={`New chat in ${project.name}`}
                                       aria-label={`New chat in ${project.name}`}
-                                      className="p-1 rounded-md text-gray-300 hover:bg-gray-600"
+                                      className="p-1 rounded-md text-gray-300 hover:bg-white/[0.08]"
                                     >
                                       <SquarePenIcon width={15} height={15} />
                                     </button>
@@ -752,47 +752,47 @@ const Sidebar = ({
                               {openMenuId === menuId && projectMenuPos && (
                                 <div
                                   style={{ top: projectMenuPos.top, left: projectMenuPos.left }}
-                                  className="fixed w-48 bg-gray-800 rounded-xl shadow-xl shadow-black/40 z-50 py-1 border border-gray-700/70 animate-menu-in origin-top-right"
+                                  className="fixed w-48 bg-elevated rounded-xl shadow-2xl shadow-black/60 z-50 py-1 border border-white/10 animate-menu-in origin-top-right"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
                                     onClick={() => projectAction(() => onProjectSettings(project.id))}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg mx-1"
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg mx-1"
                                   >
                                     <Settings2 size={14} />
                                     <span>Project settings</span>
                                   </button>
                                   <button
                                     onClick={() => projectAction(() => onPinProject(project.id, !project.pinned))}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg mx-1"
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg mx-1"
                                   >
                                     {project.pinned ? <PinOff size={14} /> : <Pin size={14} />}
                                     <span>{project.pinned ? 'Unpin project' : 'Pin project'}</span>
                                   </button>
                                   <button
                                     onClick={() => projectAction(() => copyLink(project.id, `/project/${encodeURIComponent(project.id)}`))}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg mx-1"
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg mx-1"
                                   >
                                     <Share size={14} />
                                     <span>Share project</span>
                                   </button>
                                   <button
                                     onClick={() => projectAction(() => { setProjectName(project.name); setRenamingProjectId(project.id); })}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg mx-1"
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg mx-1"
                                   >
                                     <Edit2 size={14} />
                                     <span>Rename project</span>
                                   </button>
                                   <button
                                     onClick={() => projectAction(() => openProject(project.id))}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700 rounded-lg mx-1"
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06] rounded-lg mx-1"
                                   >
                                     <Folder size={14} />
                                     <span>Project home</span>
                                   </button>
                                   <button
                                     onClick={() => projectAction(() => onDeleteProject(project))}
-                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-gray-700 rounded-lg mx-1"
+                                    className="w-full flex items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-white/[0.06] rounded-lg mx-1"
                                   >
                                     <Trash2 size={14} />
                                     <span>Delete project</span>

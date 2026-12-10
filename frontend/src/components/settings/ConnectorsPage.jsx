@@ -129,7 +129,7 @@ const CreateForm = ({ mode, onDone, onCancel }) => {
       )}
       {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
       <div className="flex justify-end gap-2">
-        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1.5 text-sm text-gray-300 hover:bg-white/5">Cancel</button>
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1.5 text-sm text-gray-300 hover:bg-white/[0.04]">Cancel</button>
         <button type="submit" disabled={busy}
           className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60">
           {busy && <Loader2 size={14} className="animate-spin" />}
@@ -158,14 +158,14 @@ const CreateMenu = ({ onPick }) => {
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
-        className="flex items-center gap-1 rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/5">
+        className="flex items-center gap-1 rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/[0.04]">
         Create <ChevronDown size={14} />
       </button>
       {open && (
-        <div role="menu" className="animate-menu-in origin-top-right absolute right-0 z-20 mt-1 w-64 rounded-xl border border-gray-700/80 bg-[#2a2b32] p-1 shadow-2xl shadow-black/40">
+        <div role="menu" className="animate-menu-in origin-top-right absolute right-0 z-20 mt-1 w-64 rounded-xl border border-white/10 bg-elevated p-1 shadow-2xl shadow-black/40">
           {CREATE_MODES.map(({ id, label, hint, icon: Icon }) => (
             <button key={id} type="button" role="menuitem" onClick={() => { setOpen(false); onPick(id); }}
-              className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-gray-700">
+              className="flex w-full items-start gap-2.5 rounded-lg px-3 py-2 text-left hover:bg-white/[0.06]">
               <Icon size={15} className="mt-0.5 shrink-0 text-gray-400" />
               <span>
                 <span className="block text-sm text-gray-100">{label}</span>
@@ -223,7 +223,7 @@ const CatalogItem = ({ entry, onAdded }) => {
         ) : (
           <button type="button" onClick={add} disabled={busy} aria-label={`Add ${entry.name}`}
             title={entry.auth === 'oauth' ? `Sign in with ${entry.name}` : `Add ${entry.name}`}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-600 text-gray-200 hover:bg-white/5 disabled:opacity-60">
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-gray-600 text-gray-200 hover:bg-white/[0.04] disabled:opacity-60">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Plus size={15} />}
           </button>
         )}
@@ -237,7 +237,7 @@ const CatalogItem = ({ entry, onAdded }) => {
               placeholder={f.label} aria-label={f.label} className={inputClass} />
           ))}
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setAsking(false)} className="rounded-lg px-3 py-1 text-xs text-gray-300 hover:bg-white/5">Cancel</button>
+            <button type="button" onClick={() => setAsking(false)} className="rounded-lg px-3 py-1 text-xs text-gray-300 hover:bg-white/[0.04]">Cancel</button>
             <button type="button" onClick={add} disabled={busy}
               className="rounded-lg bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-500 disabled:opacity-60">Add</button>
           </div>
@@ -361,7 +361,7 @@ const DeviceSignInHost = () => {
                 Open GitHub
               </button>
               <button type="button" onClick={() => finish(null)}
-                className="rounded-lg px-4 py-2 text-sm text-gray-300 hover:bg-white/5">
+                className="rounded-lg px-4 py-2 text-sm text-gray-300 hover:bg-white/[0.04]">
                 Cancel
               </button>
             </div>
@@ -375,7 +375,7 @@ const DeviceSignInHost = () => {
               {status === 'denied' ? 'The sign-in was cancelled on GitHub.' : 'The code expired. Start again.'}
             </p>
             <button type="button" onClick={() => finish(false)}
-              className="mt-4 rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-200 hover:bg-white/5">
+              className="mt-4 rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-200 hover:bg-white/[0.04]">
               Close
             </button>
           </>
@@ -525,7 +525,7 @@ const ConnectorsPage = () => {
             className={`${inputClass} py-1.5 pl-9`} />
         </div>
         <button type="button" onClick={() => setBrowsing(true)}
-          className="rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/5">Browse connectors</button>
+          className="rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/[0.04]">Browse connectors</button>
         <CreateMenu onPick={setCreating} />
       </div>
 

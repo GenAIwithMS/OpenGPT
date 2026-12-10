@@ -803,7 +803,7 @@ function App() {
                   <button
                     type="button"
                     onClick={() => handleOpenProject(currentProject.id)}
-                    className="flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-gray-300 hover:bg-gray-700/70 hover:text-white"
+                    className="flex min-w-0 items-center gap-1.5 rounded-lg px-2 py-1 text-sm text-gray-300 hover:bg-white/[0.04] hover:text-white"
                   >
                     <Folder size={15} className="shrink-0" />
                     <span className="truncate">{currentProject.name}</span>
@@ -821,8 +821,8 @@ function App() {
                   className={`
                     flex items-center gap-1.5 px-2 py-1.5 rounded-xl text-sm font-medium transition-colors
                     ${isTempChat
-                      ? 'text-yellow-200 hover:bg-gray-700/70'
-                      : 'text-gray-300 hover:text-white hover:bg-gray-700/70'}
+                      ? 'text-yellow-200 hover:bg-white/[0.04]'
+                      : 'text-gray-300 hover:text-white hover:bg-white/[0.04]'}
                     ${isTempChat && messages.length > 0 ? 'cursor-not-allowed' : ''}
                   `}
                 >

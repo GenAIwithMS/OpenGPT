@@ -37,7 +37,7 @@ export function CopyButton({ value, className, inline }) {
           ? copied
             ? "text-green-400"
             : ""
-          : "absolute right-2 top-2 z-10 border border-gray-600 bg-[#1a1b1e]/90 opacity-0 group-hover:opacity-100 focus:opacity-100",
+          : "absolute right-2 top-2 z-10 border border-gray-600 bg-sunken/90 opacity-0 group-hover:opacity-100 focus:opacity-100",
         className
       )}
     >
@@ -53,7 +53,7 @@ export function CodeBlock({ children, className, ...props }) {
     <div
       className={cn(
         "not-prose group relative flex w-full flex-col overflow-clip border rounded-xl",
-        "border-gray-700 bg-[#1a1b1e] text-gray-100 my-3",
+        "border-gray-700 bg-sunken text-gray-100 my-3",
         className
       )}
       {...props}

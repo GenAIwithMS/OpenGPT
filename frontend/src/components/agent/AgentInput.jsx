@@ -67,7 +67,7 @@ const AgentInput = ({ onSend, placeholder = 'Describe the task', working = false
             <button type="button" onClick={working ? onStop : submit} disabled={!working && !canSend}
               aria-label={working ? 'Stop the agent' : continuing ? emptyLabel : 'Send'}
               title={working ? 'Stop' : continuing ? emptyLabel : 'Send'}
-              className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-900 transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:bg-gray-200 disabled:cursor-not-allowed disabled:bg-gray-500 disabled:text-gray-800 [@media(hover:hover)]:after:hidden">
+              className="relative flex h-8 w-8 items-center justify-center rounded-full bg-white text-gray-900 transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:bg-gray-200 disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-gray-500 [@media(hover:hover)]:after:hidden">
               {working ? <Square size={13} fill="currentColor" /> : continuing ? <Play size={14} /> : <ArrowUp size={16} />}
             </button>
           </PromptInputAction>

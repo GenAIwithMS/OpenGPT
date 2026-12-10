@@ -20,8 +20,8 @@ const ReportCard = ({ content, writing, active, onOpen }) => {
           onOpen();
         }
       }}
-      className={`not-prose flex w-full max-w-md cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:bg-[#2a2b32] ${
-        active ? 'border-gray-500 bg-[#2a2b32]' : 'border-gray-700 bg-[#2a2b32]/60 hover:border-gray-600'
+      className={`not-prose flex w-full max-w-md cursor-pointer items-center gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-colors hover:bg-elevated ${
+        active ? 'border-gray-500 bg-elevated' : 'border-gray-700 bg-elevated/60 hover:border-gray-600'
       }`}
     >
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/5 text-gray-300">

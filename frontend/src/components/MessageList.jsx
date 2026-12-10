@@ -47,7 +47,7 @@ function nodeToString(node) {
 }
 
 const btnClass =
-  'inline-flex items-center justify-center p-1.5 rounded-md text-gray-400 transition-colors hover:bg-white/5 hover:text-gray-200';
+  'inline-flex items-center justify-center p-1.5 rounded-md text-gray-400 transition-colors hover:bg-white/[0.04] hover:text-gray-200';
 
 function UserActions({ content, onEdit }) {
   const [copied, setCopied] = useState(false);
@@ -164,14 +164,14 @@ const MarkdownLink = ({ href, title, children }) => {
   }
   // A link to another chat (from chat history search) opens it in the app.
   if (typeof href === 'string' && /^\/chat\/[\w-]+$/.test(href)) {
-    return <Link to={href} className="text-blue-400 hover:text-blue-300 underline break-words">{children}</Link>;
+    return <Link to={href} className="text-blue-400 underline decoration-blue-400/40 underline-offset-2 transition-colors hover:text-blue-300 hover:decoration-blue-300 break-words">{children}</Link>;
   }
   return (
     <a
       href={withSourceTag(href)}
       target="_blank"
       rel="noopener noreferrer"
-      className="text-blue-400 hover:text-blue-300 underline break-words"
+      className="text-blue-400 underline decoration-blue-400/40 underline-offset-2 transition-colors hover:text-blue-300 hover:decoration-blue-300 break-words"
     >
       {children}
     </a>
@@ -319,7 +319,7 @@ export const markdownComponents = {
     if (!isBlock) {
       return (
         <code
-          className="bg-[#1a1b1e] px-1.5 py-0.5 rounded text-sm font-mono text-gray-200"
+          className="bg-sunken px-1.5 py-0.5 rounded text-sm font-mono text-gray-200"
           {...props}
         >
           {children}
@@ -475,7 +475,7 @@ const MessageItem = memo(function MessageItem({
         <div className="max-w-3xl mx-auto flex justify-end">
           <div className="w-full max-w-[80%]">
             <textarea
-              className="w-full resize-none rounded-lg border border-gray-600 bg-[#1a1b1e] p-3 text-sm text-gray-100 outline-none focus:border-gray-400"
+              className="w-full resize-none rounded-lg border border-gray-600 bg-sunken p-3 text-sm text-gray-100 outline-none focus:border-gray-400"
               value={editValue}
               onChange={(e) => setEditValue(e.target.value)}
               rows={Math.min(12, editValue.split('\n').length + 1)}
@@ -494,7 +494,7 @@ const MessageItem = memo(function MessageItem({
               <button
                 type="button"
                 onClick={cancelEdit}
-                className="px-3 py-1 text-xs rounded-md text-gray-300 hover:bg-white/5"
+                className="px-3 py-1 text-xs rounded-md text-gray-300 hover:bg-white/[0.04]"
               >
                 Cancel
               </button>
@@ -544,7 +544,7 @@ const MessageItem = memo(function MessageItem({
       ))}
 
       {message.streaming && progress?.isStreaming && progress.steps && (
-        <div className="mb-3 rounded-md border border-gray-700 bg-[#1a1b1e]/60 p-3">
+        <div className="mb-3 rounded-md border border-gray-700 bg-sunken/60 p-3">
           <div className="flex items-center gap-2 text-sm text-gray-300">
             <Loader2 size={15} className="animate-spin text-blue-400 shrink-0" />
             <span className="font-medium">
@@ -562,7 +562,7 @@ const MessageItem = memo(function MessageItem({
                         ? 'text-green-400'
                         : s.status === 'in-progress'
                         ? 'text-gray-200'
-                        : 'text-gray-600'
+                        : 'text-gray-500'
                     }
                   >
                     •
@@ -573,7 +573,7 @@ const MessageItem = memo(function MessageItem({
                         ? 'text-gray-200'
                         : s.status === 'completed'
                         ? 'text-gray-400'
-                        : 'text-gray-600'
+                        : 'text-gray-500'
                     }
                   >
                     {s.label}
@@ -617,7 +617,7 @@ const MessageItem = memo(function MessageItem({
               </div>
             )}
             <PickChips picks={message.tools} />
-            <div className="px-4 py-3 rounded-2xl bg-[#2a2b32] text-gray-100">
+            <div className="px-4 py-3 rounded-2xl bg-elevated text-gray-100">
               {bubbleInner}
             </div>
             <UserActions

@@ -43,7 +43,7 @@ const InstructionsDialog = ({ project, onClose, onSaved }) => {
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose}
-            className="rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-white/5">Cancel</button>
+            className="rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-white/[0.04]">Cancel</button>
           <button type="submit" disabled={busy}
             className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50">
             {busy && <Loader2 size={14} className="animate-spin" />} Save
@@ -193,21 +193,21 @@ const ProjectView = ({
           )}
           <div className="relative" data-project-menu>
             <button type="button" onClick={() => setMenuOpen((o) => !o)} aria-label="Project options"
-              className="rounded-lg p-2 text-gray-300 hover:bg-gray-700/70 hover:text-white">
+              className="rounded-lg p-2 text-gray-300 hover:bg-white/[0.04] hover:text-white">
               <MoreVertical size={18} />
             </button>
             {menuOpen && (
               <div className="animate-menu-in absolute right-0 top-full z-30 mt-1 w-44 origin-top-right rounded-xl border border-gray-700/70 bg-gray-800 py-1 shadow-xl shadow-black/40">
                 <button type="button" onClick={() => { setMenuOpen(false); setName(project.name); setRenaming(true); }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700">
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06]">
                   <Pencil size={14} /> Rename
                 </button>
                 <button type="button" onClick={() => { setMenuOpen(false); setEditingInstructions(true); }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-gray-700">
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.06]">
                   <FileText size={14} /> Edit instructions
                 </button>
                 <button type="button" onClick={() => { setMenuOpen(false); onDelete(project); }}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-gray-700">
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-sm text-red-400 hover:bg-white/[0.06]">
                   <Trash2 size={14} /> Delete project
                 </button>
               </div>
@@ -237,7 +237,7 @@ const ProjectView = ({
               <h2 className="flex-1 text-sm font-medium text-gray-200">Instructions</h2>
               <button type="button" onClick={() => setEditingInstructions(true)}
                 aria-label={project.instructions ? 'Edit instructions' : 'Add instructions'}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white">
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-white">
                 {project.instructions ? <Pencil size={14} /> : <Plus size={15} />}
               </button>
             </div>
@@ -255,7 +255,7 @@ const ProjectView = ({
               </h2>
               <button type="button" onClick={() => fileInputRef.current?.click()} disabled={Boolean(uploading) || full}
                 aria-label="Add files" title={full ? 'The project is full' : 'Add files'}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white disabled:opacity-50">
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-white disabled:opacity-50">
                 {uploading ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />}
               </button>
               <input ref={fileInputRef} type="file" accept=".pdf,.md,.txt" multiple className="hidden"
@@ -291,7 +291,7 @@ const ProjectView = ({
             {project.threads.map((t) => (
               <li key={t.thread_id}>
                 <button type="button" onClick={() => onOpenChat(t.thread_id)}
-                  className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-gray-700/40">
+                  className="flex w-full items-center gap-3 rounded-lg px-2 py-3 text-left hover:bg-white/[0.06]/40">
                   <MessageSquare size={15} className="shrink-0 text-gray-500" />
                   <span className="min-w-0 flex-1 truncate text-sm text-gray-100">{t.title || 'New Chat'}</span>
                   <span className="shrink-0 text-xs text-gray-500">{formatDate(t.updated_at)}</span>
@@ -437,7 +437,7 @@ export const ProjectSettingsDialog = ({ projectId, onClose, onChanged }) => {
               }}
               className={`mb-2 flex w-full flex-col items-center gap-1 rounded-xl border border-dashed px-4 py-5 text-center transition-colors
                 disabled:cursor-not-allowed disabled:opacity-60
-                ${dragging ? 'border-blue-400 bg-blue-500/10' : 'border-gray-600 hover:border-gray-400 hover:bg-white/5'}`}>
+                ${dragging ? 'border-blue-400 bg-blue-500/10' : 'border-gray-600 hover:border-gray-400 hover:bg-white/[0.04]'}`}>
               {uploading ? <Loader2 size={18} className="animate-spin text-gray-300" /> : <Upload size={18} className="text-gray-300" />}
               <span className="text-sm font-medium text-gray-200">
                 {full ? 'The project is full' : uploading ? `Adding ${uploading}…` : 'Add files'}
@@ -452,7 +452,7 @@ export const ProjectSettingsDialog = ({ projectId, onClose, onChanged }) => {
             {project.files.length ? (
               <ul className="space-y-0.5">
                 {project.files.map((f) => (
-                  <li key={f.id} className="group flex items-center gap-2 rounded-lg px-1 py-1 text-sm text-gray-300 hover:bg-white/5">
+                  <li key={f.id} className="group flex items-center gap-2 rounded-lg px-1 py-1 text-sm text-gray-300 hover:bg-white/[0.04]">
                     <FileText size={14} className="shrink-0 text-gray-500" />
                     <span className="min-w-0 flex-1 truncate">{f.filename}</span>
                     <button type="button" onClick={() => removeFile(f.id)} aria-label={`Remove ${f.filename}`}
@@ -509,7 +509,7 @@ export const NewProjectDialog = ({ onClose, onCreate }) => {
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         <div className="flex justify-end gap-2">
           <button type="button" onClick={onClose}
-            className="rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-white/5">Cancel</button>
+            className="rounded-lg px-3 py-2 text-sm text-gray-300 hover:bg-white/[0.04]">Cancel</button>
           <button type="submit" disabled={busy || !name.trim()}
             className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50">
             {busy ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />} Create project

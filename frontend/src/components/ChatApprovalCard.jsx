@@ -35,7 +35,7 @@ const ChatApprovalCard = ({ approval }) => {
       <div
         role="group"
         aria-label={`Approval: ${approval.tool} on ${approval.connector}`}
-        className="not-prose my-3 rounded-xl border border-gray-700/80 bg-[#1f2026] text-sm"
+        className="not-prose my-3 rounded-xl border border-gray-700/80 bg-surface text-sm"
       >
         <div className="flex items-center gap-2.5 px-3 py-3">
           <ConnectorLogo id={approval.connector_id} name={approval.connector} size="h-7 w-7" />
