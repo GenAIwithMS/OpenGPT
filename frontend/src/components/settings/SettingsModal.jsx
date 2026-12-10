@@ -84,7 +84,7 @@ const SettingsModal = ({ section, onSectionChange, onClose, settings, save, disp
   }
 
   return (
-    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-0 sm:p-6" onClick={onClose}>
+    <div className="animate-backdrop-in fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-0 sm:p-6" onClick={onClose}>
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -92,15 +92,15 @@ const SettingsModal = ({ section, onSectionChange, onClose, settings, save, disp
         aria-modal="true"
         aria-label="Settings"
         onClick={(e) => e.stopPropagation()}
-        className="animate-dialog-in relative flex h-full w-full max-w-5xl flex-col overflow-hidden border border-gray-700/80 bg-[#2a2b32] shadow-2xl outline-none sm:h-[85vh] sm:rounded-2xl md:flex-row"
+        className="animate-dialog-in relative flex h-full w-full max-w-5xl flex-col overflow-hidden border border-white/10 bg-surface shadow-2xl outline-none sm:h-[85vh] sm:rounded-2xl md:flex-row"
       >
         <button type="button" onClick={onClose} aria-label="Close settings"
-          className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-gray-200">
+          className="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-gray-200">
           <X size={18} />
         </button>
 
         {/* Navigation */}
-        <nav className="shrink-0 border-b border-gray-700/70 bg-[#202123] p-3 md:w-60 md:border-b-0 md:border-r md:overflow-y-auto thin-scroll" aria-label="Settings sections">
+        <nav className="shrink-0 border-b border-gray-700/70 bg-black/50 p-3 md:w-60 md:border-b-0 md:border-r md:overflow-y-auto thin-scroll" aria-label="Settings sections">
           <div className="mb-3 flex items-center gap-2.5 px-1 pr-10 md:pr-1">
             <Avatar name={displayName} />
             <div className="min-w-0">
@@ -124,7 +124,7 @@ const SettingsModal = ({ section, onSectionChange, onClose, settings, save, disp
                     <button key={item.id} type="button" onClick={() => onSectionChange(item.id)}
                       aria-current={active ? 'page' : undefined}
                       className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-sm md:w-full ${
-                        active ? 'bg-gray-700/80 text-white' : 'text-gray-300 hover:bg-gray-700/50 hover:text-gray-100'
+                        active ? 'bg-gray-700/80 text-white' : 'text-gray-300 hover:bg-white/[0.06]/50 hover:text-gray-100'
                       }`}>
                       <Icon size={15} className="shrink-0" />
                       {item.label}

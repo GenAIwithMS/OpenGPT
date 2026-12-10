@@ -118,7 +118,7 @@ const SkillDetail = ({ id, onClose, onChanged }) => {
           <div className="flex flex-wrap items-center gap-2 border-t border-gray-700/60 pt-3">
             {skill.editable && !editing && (
               <button type="button" onClick={() => setEditing(true)}
-                className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/5">
+                className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-1.5 text-sm text-gray-200 hover:bg-white/[0.04]">
                 <PencilLine size={14} /> Edit
               </button>
             )}
@@ -129,7 +129,7 @@ const SkillDetail = ({ id, onClose, onChanged }) => {
                   {busy ? 'Saving…' : 'Save'}
                 </button>
                 <button type="button" onClick={() => { setEditing(false); setText(skill.skill_md); }}
-                  className="rounded-lg px-3 py-1.5 text-sm text-gray-300 hover:bg-white/5">Cancel</button>
+                  className="rounded-lg px-3 py-1.5 text-sm text-gray-300 hover:bg-white/[0.04]">Cancel</button>
               </>
             )}
             {skill.editable && !editing && (
@@ -264,7 +264,7 @@ const InstallForm = ({ mode, onDone }) => {
       <div className="flex justify-end gap-2">
         {clash && (
           <button type="button" onClick={() => run(true)} disabled={busy}
-            className="rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-200 hover:bg-white/5 disabled:opacity-60">
+            className="rounded-lg border border-gray-600 px-4 py-2 text-sm text-gray-200 hover:bg-white/[0.04] disabled:opacity-60">
             Replace existing
           </button>
         )}
@@ -326,7 +326,7 @@ const ExploreModal = ({ onClose, onChanged }) => {
                 <span className="text-xs text-green-300">Added</span>
               ) : (
                 <button type="button" onClick={() => install(s.id)} disabled={!!busy} aria-label={`Add ${s.title}`}
-                  className="rounded-lg border border-gray-600 p-1.5 text-gray-200 hover:bg-white/5 disabled:opacity-60">
+                  className="rounded-lg border border-gray-600 p-1.5 text-gray-200 hover:bg-white/[0.04] disabled:opacity-60">
                   {busy === s.id ? <Loader2 size={14} className="animate-spin" /> : <Plus size={14} />}
                 </button>
               )}
@@ -357,16 +357,16 @@ const AddMenu = ({ onPick }) => {
   return (
     <div ref={ref} className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open}
-        className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/5">
+        className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.04]">
         <Plus size={14} /> Add <ChevronDown size={14} />
       </button>
       {open && (
-        <div role="menu" className="animate-menu-in origin-top-right absolute right-0 z-20 mt-1 w-56 rounded-xl border border-gray-700/80 bg-[#2a2b32] p-1 shadow-2xl shadow-black/40">
+        <div role="menu" className="animate-menu-in origin-top-right absolute right-0 z-20 mt-1 w-56 rounded-xl border border-white/10 bg-elevated p-1 shadow-2xl shadow-black/40">
           {ADD_MODES.map(({ id, label, icon: Icon, divider }) => (
             <React.Fragment key={id}>
               {divider && <div className="my-1 border-t border-gray-700/70" />}
               <button type="button" role="menuitem" onClick={() => { setOpen(false); onPick(id); }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/5">
+                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/[0.04]">
                 <Icon size={15} className="text-gray-400" /> {label}
               </button>
             </React.Fragment>
@@ -425,7 +425,7 @@ const SkillsPage = () => {
             aria-label="Search skills" className={`${inputClass} pl-9`} />
         </div>
         <button type="button" onClick={() => setAdding('explore')}
-          className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/5">
+          className="flex items-center gap-1.5 rounded-lg border border-gray-600 px-3 py-2 text-sm text-gray-200 hover:bg-white/[0.04]">
           <Compass size={14} /> Explore skills
         </button>
         <AddMenu onPick={setAdding} />

@@ -235,7 +235,7 @@ export default function ApprovalCard({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="rounded-lg bg-[#24252b] px-3 py-2 text-[12.5px] font-medium text-gray-200 shadow-lg transition-colors hover:bg-white/10"
+        className="rounded-lg bg-surface px-3 py-2 text-[12.5px] font-medium text-gray-200 shadow-lg transition-colors hover:bg-white/[0.07]"
       >
         Open approval
       </button>
@@ -262,12 +262,12 @@ export default function ApprovalCard({
 
   return (
     <div className="w-full max-w-96">
-      <div className="relative overflow-hidden rounded-xl border border-gray-700 bg-[#24252b] shadow-xl">
+      <div className="relative overflow-hidden rounded-xl border border-gray-700 bg-surface shadow-xl">
         <button
           type="button"
           aria-label="Dismiss"
           onClick={() => setOpen(false)}
-          className="absolute right-2.5 top-2.5 z-10 flex h-6 w-6 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-white/10 hover:text-gray-200"
+          className="absolute right-2.5 top-2.5 z-10 flex h-6 w-6 items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-white/[0.07] hover:text-gray-200"
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -310,7 +310,7 @@ export default function ApprovalCard({
                             aria-pressed={on}
                             tabIndex={active ? 0 : -1}
                             onClick={() => { if (active) toggle(i); }}
-                            className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-white/5"
+                            className="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-left transition-colors hover:bg-white/[0.04]"
                           >
                             <span
                               className={`flex h-4 w-4 shrink-0 items-center justify-center transition-colors ${
@@ -390,7 +390,7 @@ export default function ApprovalCard({
               type="button"
               onClick={skip}
               disabled={busy}
-              className="rounded-full px-2.5 py-1.5 text-[12.5px] font-medium text-gray-300 transition-colors hover:bg-white/10 disabled:opacity-50"
+              className="rounded-full px-2.5 py-1.5 text-[12.5px] font-medium text-gray-300 transition-colors hover:bg-white/[0.07] disabled:opacity-50"
             >
               {t.skip}
             </button>

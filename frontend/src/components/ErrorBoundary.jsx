@@ -35,7 +35,7 @@ class ErrorBoundary extends React.Component {
             <button
               type="button"
               onClick={() => window.location.assign('/chat')}
-              className="rounded-md border border-gray-600 px-3 py-1.5 text-sm font-medium text-gray-200 hover:bg-gray-700"
+              className="rounded-md border border-gray-600 px-3 py-1.5 text-sm font-medium text-gray-200 hover:bg-white/[0.06]"
             >
               New chat
             </button>

@@ -122,7 +122,7 @@ const ToolRow = ({ call, result }) => {
           {running ? info.running : info.done}
         </span>
         {info.detail && <span className="min-w-0 truncate text-xs text-gray-500">{info.detail}</span>}
-        <ChevronRight size={13} className={`shrink-0 text-gray-600 transition-transform group-hover:text-gray-400 ${open ? 'rotate-90' : ''}`} />
+        <ChevronRight size={13} className={`shrink-0 text-gray-500 transition-transform group-hover:text-gray-400 ${open ? 'rotate-90' : ''}`} />
       </button>
       {open && (
         <div className="mt-1.5 space-y-2 rounded-lg bg-black/25 p-2.5">

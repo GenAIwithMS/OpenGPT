@@ -58,12 +58,12 @@ const ToolCard = ({ part }) => {
   const hasBody = Boolean(part.output?.trim() || part.error);
 
   return (
-    <div className="not-prose my-2 rounded-lg border border-gray-700/80 bg-[#1f2026] text-sm">
+    <div className="not-prose my-2 rounded-lg border border-gray-700/80 bg-surface text-sm">
       <button
         type="button"
         onClick={() => hasBody && setOpen((o) => !o)}
         aria-expanded={hasBody ? open : undefined}
-        className={`flex w-full items-center gap-2 px-3 py-2 text-left ${hasBody ? 'hover:bg-white/5' : 'cursor-default'}`}
+        className={`flex w-full items-center gap-2 px-3 py-2 text-left ${hasBody ? 'hover:bg-white/[0.04]' : 'cursor-default'}`}
       >
         <Icon size={15} className="shrink-0 text-gray-400" />
         <span className="shrink-0 text-gray-300">{label}</span>

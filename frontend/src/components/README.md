@@ -23,6 +23,7 @@ App
 │   ├─ ResearchCard / ReportCard ─► ResearchPanel (side panel: activity or report)
 │   ├─ ChatApprovalCard    a connector tool asks before acting
 │   ├─ CitationChip        source pills in answers
+│   ├─ UserBubble          what the user sent (also in agent and Code sessions); long ones fold
 │   ├─ AttachmentCard      documents sent with a message
 │   └─ MessageActions      copy, feedback, regenerate, which model answered
 ├─ MessageInput ────────── text, attachments, + menu (file, search, blogs,

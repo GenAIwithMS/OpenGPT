@@ -34,11 +34,11 @@ const MemoryItem = ({ item, maxChars, onSaved, onDeleted }) => {
           <textarea id={`mem-${item.id}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={maxChars}
             rows={2} autoFocus className={`${inputClass} thin-scroll resize-y`} />
           <button type="submit" disabled={busy || !text.trim()} aria-label="Save memory"
-            className="rounded-lg p-2 text-gray-300 hover:bg-white/5 hover:text-white disabled:opacity-50">
+            className="rounded-lg p-2 text-gray-300 hover:bg-white/[0.04] hover:text-white disabled:opacity-50">
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Check size={15} />}
           </button>
           <button type="button" onClick={() => { setEditing(false); setText(item.text); setError(null); }} aria-label="Cancel"
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white"><X size={15} /></button>
+            className="rounded-lg p-2 text-gray-400 hover:bg-white/[0.04] hover:text-white"><X size={15} /></button>
         </form>
         {error && <p role="alert" className="mt-1 text-xs text-red-300">{error}</p>}
       </li>
@@ -48,9 +48,9 @@ const MemoryItem = ({ item, maxChars, onSaved, onDeleted }) => {
     <li className="group flex items-start gap-2 py-2.5">
       <p className="min-w-0 flex-1 break-words text-sm text-gray-200">{item.text}</p>
       <button type="button" onClick={() => setEditing(true)} aria-label={`Edit memory: ${item.text}`}
-        className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white"><Pencil size={14} /></button>
+        className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-white"><Pencil size={14} /></button>
       <button type="button" onClick={remove} disabled={busy} aria-label={`Delete memory: ${item.text}`}
-        className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-red-300 disabled:opacity-50"><Trash2 size={14} /></button>
+        className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-red-300 disabled:opacity-50"><Trash2 size={14} /></button>
       {error && <p role="alert" className="text-xs text-red-300">{error}</p>}
     </li>
   );
@@ -116,7 +116,7 @@ const MemoryTab = ({ settings, save }) => {
           Saved memories{data ? <span className="font-normal text-gray-500"> · {memories.length} of {data.max}</span> : null}
         </h4>
         <button type="button" onClick={() => setAdding(true)}
-          className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-300 hover:bg-white/5 hover:text-white">
+          className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-300 hover:bg-white/[0.04] hover:text-white">
           <Plus size={13} /> Add
         </button>
         {memories.length > 0 && (confirmClear ? (
@@ -127,7 +127,7 @@ const MemoryTab = ({ settings, save }) => {
           </span>
         ) : (
           <button type="button" onClick={() => setConfirmClear(true)}
-            className="rounded-lg px-2 py-1 text-xs text-gray-400 hover:bg-white/5 hover:text-red-300">Delete all</button>
+            className="rounded-lg px-2 py-1 text-xs text-gray-400 hover:bg-white/[0.04] hover:text-red-300">Delete all</button>
         ))}
       </div>
 
@@ -140,7 +140,7 @@ const MemoryTab = ({ settings, save }) => {
           <button type="submit" disabled={!newText.trim()}
             className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50">Save</button>
           <button type="button" onClick={() => { setAdding(false); setNewText(''); }} aria-label="Cancel"
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/5 hover:text-white"><X size={15} /></button>
+            className="rounded-lg p-2 text-gray-400 hover:bg-white/[0.04] hover:text-white"><X size={15} /></button>
         </form>
       )}
 

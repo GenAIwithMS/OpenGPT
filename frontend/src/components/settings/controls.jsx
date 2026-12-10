@@ -136,7 +136,7 @@ export const Select = ({ id, value, onChange, options, label }) => {
         aria-label={label}
         onClick={() => (open ? setOpen(false) : openList())}
         onKeyDown={onKeyDown}
-        className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-[#26272e] px-3 py-1.5 text-left text-sm text-gray-100 outline-none transition-colors ${
+        className={`flex w-full items-center justify-between gap-2 rounded-lg border bg-field px-3 py-1.5 text-left text-sm text-gray-100 outline-none transition-colors ${
           open ? 'border-gray-400' : 'border-gray-600 hover:border-gray-500 focus-visible:border-gray-400'
         }`}
       >
@@ -149,7 +149,7 @@ export const Select = ({ id, value, onChange, options, label }) => {
           ref={listRef}
           role="listbox"
           aria-labelledby={id}
-          className="thin-scroll absolute right-0 z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-gray-700/80 bg-[#2a2b32] p-1 shadow-2xl shadow-black/40 animate-menu-in origin-top"
+          className="thin-scroll absolute right-0 z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-white/10 bg-elevated p-1 shadow-2xl shadow-black/40 animate-menu-in origin-top"
         >
           {options.map((option, i) => {
             const isSelected = option.value === value;
@@ -188,7 +188,7 @@ export const Avatar = ({ name, size = 'h-8 w-8 text-sm' }) => (
 
 /** Classes for text inputs and textareas in settings. */
 export const inputClass =
-  'w-full rounded-lg border border-gray-600 bg-[#26272e] px-3 py-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-gray-400';
+  'w-full rounded-lg border border-gray-600 bg-field px-3 py-2 text-sm text-gray-100 placeholder-gray-500 outline-none focus:border-gray-400';
 
 // A dialog above the settings popup; Escape or a click outside closes it.
 export const Modal = ({ title, onClose, children, wide = false }) => {
@@ -198,14 +198,14 @@ export const Modal = ({ title, onClose, children, wide = false }) => {
     return () => document.removeEventListener('keydown', onKey, true);
   }, [onClose]);
   return (
-    <div className="animate-backdrop-in fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
+    <div className="animate-backdrop-in fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={onClose}>
       <div role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}
-        className={`animate-dialog-in flex w-full flex-col rounded-2xl border border-gray-700 bg-[#26272e] shadow-2xl ${
+        className={`animate-dialog-in flex w-full flex-col rounded-2xl border border-white/10 bg-elevated shadow-2xl shadow-black/60 ${
           wide ? 'h-[85vh] max-w-3xl' : 'max-h-[85vh] max-w-lg'
         }`}>
         <div className="flex items-center border-b border-gray-700/70 px-5 py-3.5">
           <h2 className="text-base font-semibold text-gray-100">{title}</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded-lg p-1 text-gray-400 hover:bg-white/5">
+          <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded-lg p-1 text-gray-400 hover:bg-white/[0.04]">
             <X size={17} />
           </button>
         </div>

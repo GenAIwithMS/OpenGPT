@@ -104,7 +104,7 @@ export const ScheduleDialog = ({ initial = {}, onClose, onSaved }) => {
         </p>
         {error && <p role="alert" className="text-sm text-red-300">{error}</p>}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-gray-300 hover:bg-white/5">Cancel</button>
+          <button type="button" onClick={onClose} className="rounded-lg px-3 py-2 text-gray-300 hover:bg-white/[0.04]">Cancel</button>
           <button type="submit" disabled={busy || !spec.task.trim()}
             className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 font-medium text-white hover:bg-blue-500 disabled:opacity-50">
             {busy && <Loader2 size={14} className="animate-spin" />} {editing ? 'Save' : 'Schedule'}
@@ -134,7 +134,7 @@ export const SchedulesList = ({ onOpenSession }) => {
       <div className="mb-2 flex items-center">
         <p className="flex-1 text-xs font-medium uppercase tracking-wide text-gray-500">Schedules</p>
         <button type="button" onClick={() => setEditing({})}
-          className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-gray-300 hover:bg-white/5"><Plus size={14} /> New schedule</button>
+          className="flex items-center gap-1 rounded-lg px-2 py-1 text-sm text-gray-300 hover:bg-white/[0.04]"><Plus size={14} /> New schedule</button>
       </div>
       {error && <p role="alert" className="mb-2 text-sm text-red-300">{error}</p>}
       {list && list.length === 0 && (
@@ -143,7 +143,7 @@ export const SchedulesList = ({ onOpenSession }) => {
       <ul className="space-y-1.5">
         {(list || []).map((s) => (
           <li key={s.id} className="flex items-start gap-3 rounded-xl border border-gray-700/70 px-3 py-2">
-            <CalendarClock size={16} className={`mt-0.5 shrink-0 ${s.enabled ? 'text-gray-300' : 'text-gray-600'}`} />
+            <CalendarClock size={16} className={`mt-0.5 shrink-0 ${s.enabled ? 'text-gray-300' : 'text-gray-500'}`} />
             <div className="min-w-0 flex-1">
               <p className={`truncate text-sm ${s.enabled ? 'text-gray-100' : 'text-gray-500'}`}>{s.title}</p>
               <p className="text-xs text-gray-500">
@@ -154,15 +154,15 @@ export const SchedulesList = ({ onOpenSession }) => {
             <div className="flex shrink-0 items-center">
               <button type="button" title="Run now" aria-label={`Run ${s.title} now`}
                 onClick={() => act(async () => { const session = await agentService.runSchedule(s.id); onOpenSession?.(session.id); })}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white"><Play size={14} /></button>
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-white"><Play size={14} /></button>
               <button type="button" title={s.enabled ? 'Pause' : 'Resume'} aria-label={`${s.enabled ? 'Pause' : 'Resume'} ${s.title}`}
                 onClick={() => act(() => agentService.updateSchedule(s.id, { enabled: !s.enabled }))}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white">{s.enabled ? <Pause size={14} /> : <CalendarClock size={14} />}</button>
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-white">{s.enabled ? <Pause size={14} /> : <CalendarClock size={14} />}</button>
               <button type="button" title="Edit" aria-label={`Edit ${s.title}`} onClick={() => setEditing(s)}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-white"><Pencil size={14} /></button>
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-white"><Pencil size={14} /></button>
               <button type="button" title="Delete" aria-label={`Delete ${s.title}`}
                 onClick={() => act(() => agentService.deleteSchedule(s.id))}
-                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/5 hover:text-red-300"><Trash2 size={14} /></button>
+                className="rounded-lg p-1.5 text-gray-400 hover:bg-white/[0.04] hover:text-red-300"><Trash2 size={14} /></button>
             </div>
           </li>
         ))}

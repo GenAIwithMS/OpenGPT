@@ -49,7 +49,7 @@ const CitationChip = ({ sources }) => {
         href={withSourceTag(first.url)}
         target="_blank"
         rel="noopener noreferrer"
-        className="inline-flex max-w-[150px] items-center gap-1 rounded-full bg-[#34353d] px-1.5 py-[1px] text-[11px] leading-4 text-gray-300 no-underline transition-colors hover:bg-[#42434c] hover:text-gray-100"
+        className="inline-flex max-w-[150px] items-center gap-1 rounded-full bg-elevated px-1.5 py-[1px] text-[11px] leading-4 text-gray-300 no-underline transition-colors hover:bg-elevated-hover hover:text-gray-100"
       >
         <Favicon url={first.url} size={12} />
         <span className="truncate">{first.label || hostOf(first.url)}</span>
@@ -60,7 +60,7 @@ const CitationChip = ({ sources }) => {
 
       {open && (
         <span
-          className="absolute left-0 top-full z-40 mt-1.5 block w-[360px] max-w-[85vw] whitespace-normal rounded-2xl border border-gray-700/80 bg-[#1f2026] p-1.5 text-left shadow-2xl animate-fade-in"
+          className="absolute left-0 top-full z-40 mt-1.5 block w-[360px] max-w-[85vw] whitespace-normal rounded-2xl border border-gray-700/80 bg-surface p-1.5 text-left shadow-2xl animate-fade-in"
           onMouseEnter={show}
           onMouseLeave={hide}
         >
@@ -70,7 +70,7 @@ const CitationChip = ({ sources }) => {
               href={withSourceTag(s.url)}
               target="_blank"
               rel="noopener noreferrer"
-              className={`block rounded-xl px-3 py-2.5 no-underline transition-colors hover:bg-[#2a2b32] ${
+              className={`block rounded-xl px-3 py-2.5 no-underline transition-colors hover:bg-elevated ${
                 i > 0 ? 'border-t border-gray-700/70' : ''
               }`}
             >

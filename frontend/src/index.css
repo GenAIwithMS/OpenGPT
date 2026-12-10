@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  color-scheme: dark;
+  background: #0a0a0a;
+}
+
+hr {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+::selection {
+  background: rgba(255, 255, 255, 0.18);
+}
+
 body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
@@ -22,16 +35,16 @@ code {
 }
 
 ::-webkit-scrollbar-track {
-  background: #202123;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #565869;
+  background: #2e2e33;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #6e6f7e;
+  background: #46464d;
 }
 
 /* Modal animations */
@@ -102,7 +115,7 @@ code {
 /* Thin scrollbar for scrollable lists */
 .thin-scroll {
   scrollbar-width: thin;
-  scrollbar-color: #565869 transparent;
+  scrollbar-color: #2e2e33 transparent;
 }
 .thin-scroll::-webkit-scrollbar {
   width: 6px;
@@ -111,11 +124,11 @@ code {
   background: transparent;
 }
 .thin-scroll::-webkit-scrollbar-thumb {
-  background: #565869;
+  background: #2e2e33;
   border-radius: 3px;
 }
 .thin-scroll:hover::-webkit-scrollbar-thumb {
-  background: #6e6f7e;
+  background: #46464d;
 }
 
 /* Live "Thinking" label: a highlight sweeps across the text */
@@ -129,7 +142,7 @@ code {
 }
 
 .thinking-shimmer {
-  background: linear-gradient(90deg, #8e8ea0 35%, #ffffff 50%, #8e8ea0 65%);
+  background: linear-gradient(90deg, #85858e 35%, #ffffff 50%, #85858e 65%);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -152,6 +165,6 @@ code {
 
   .thinking-shimmer {
     animation: none;
-    color: #c5c5d2;
+    color: #d4d4d8;
   }
 }

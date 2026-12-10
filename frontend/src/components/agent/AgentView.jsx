@@ -11,6 +11,7 @@ import { PickChips } from '../PickChip';
 import AgentInput from './AgentInput';
 import ApprovalQuestions from '../ApprovalCard';
 import WorkLog from './WorkLog';
+import Bubble from '../UserBubble';
 import { ScheduleDialog, SchedulesList } from './Schedules';
 
 const STATUS = {
@@ -82,11 +83,11 @@ const NewTask = ({ onCreated }) => {
           placeholder="Describe the task. Say what you want at the end, e.g. a summary, a draft or a list."
           onSend={(text, picks) => { setTask(text); return start(null, text, picks); }} />
         {error && <p role="alert" className="mt-3 text-sm text-red-300">{error}</p>}
-        <div className="mt-6 space-y-2">
-          <p className="text-xs font-medium uppercase tracking-wide text-gray-500">Examples</p>
+        <div className="mt-6 space-y-0.5">
+          <p className="text-xs font-medium uppercase tracking-wide text-gray-500 pb-1.5">Examples</p>
           {EXAMPLES.map((example) => (
             <button key={example} type="button" onClick={() => setTask(example)}
-              className="block w-full rounded-xl border border-gray-700/70 px-3 py-2 text-left text-sm text-gray-300 hover:bg-white/5">
+              className="-mx-3 block w-[calc(100%+1.5rem)] rounded-lg px-3 py-1.5 text-left text-sm text-gray-400 transition-colors hover:bg-white/[0.04] hover:text-gray-100">
               {example}
             </button>
           ))}
@@ -102,9 +103,8 @@ const NewTask = ({ onCreated }) => {
 const UserBubble = ({ label, text, picks }) => (
   <div className="flex flex-col items-end gap-1">
     <PickChips picks={picks} />
-    <div className="max-w-[85%] rounded-2xl bg-[#3a3b44] px-4 py-2.5 text-sm text-gray-100">
-      {label && <p className="mb-0.5 text-xs text-gray-400">{label}</p>}
-      {text && <p className="whitespace-pre-wrap break-words">{text}</p>}
+    <div className="flex max-w-[85%] min-w-0 justify-end">
+      <Bubble text={text} label={label} />
     </div>
   </div>
 );
@@ -143,7 +143,7 @@ const Answer = ({ text, streaming = false }) => {
         ? <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse bg-gray-400 align-middle" />
         : text && (
           <button type="button" onClick={copy} title="Copy"
-            className="mt-1 rounded-md p-1.5 text-gray-500 hover:bg-white/5 hover:text-gray-200">
+            className="mt-1 rounded-md p-1.5 text-gray-500 hover:bg-white/[0.04] hover:text-gray-200">
             {copied ? <Check size={15} /> : <Copy size={15} />}
           </button>
         )}
@@ -420,7 +420,7 @@ const Session = ({ sessionId, onChanged }) => {
         <h1 className="min-w-0 flex-1 truncate text-sm font-medium text-gray-100">{session.title}</h1>
         {session.schedule_id && <span className="shrink-0 text-xs text-gray-500">Scheduled run</span>}
         <button type="button" onClick={() => setScheduling(true)} title="Run this task at set times"
-          className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-300 hover:bg-white/5">
+          className="flex shrink-0 items-center gap-1 rounded-lg px-2 py-1 text-xs text-gray-300 hover:bg-white/[0.04]">
           <CalendarClock size={14} /> Schedule
         </button>
         <StatusPill status={session.status} />

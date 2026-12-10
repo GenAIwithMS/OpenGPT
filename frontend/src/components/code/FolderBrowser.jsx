@@ -50,12 +50,12 @@ const FolderBrowser = ({ onOpen, onClose }) => {
         role="dialog"
         aria-label="Open a folder"
         onClick={(e) => e.stopPropagation()}
-        className="animate-dialog-in flex max-h-[80vh] w-full max-w-lg flex-col rounded-xl border border-gray-700 bg-[#26272e] shadow-2xl"
+        className="animate-dialog-in flex max-h-[80vh] w-full max-w-lg flex-col rounded-2xl border border-white/10 bg-elevated shadow-2xl shadow-black/60"
       >
         <div className="flex items-center gap-2 border-b border-gray-700/80 px-4 py-3">
           <FolderOpen size={17} className="text-gray-300" />
           <h2 className="text-base font-semibold text-gray-100">Open a folder</h2>
-          <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded p-1 text-gray-400 hover:bg-white/5">
+          <button type="button" onClick={onClose} aria-label="Close" className="ml-auto rounded p-1 text-gray-400 hover:bg-white/[0.04]">
             <X size={16} />
           </button>
         </div>
@@ -67,7 +67,7 @@ const FolderBrowser = ({ onOpen, onClose }) => {
         >
           <button type="button" onClick={() => listing?.parent && go(listing.parent)} disabled={!listing?.parent || loading}
             title="Up one folder" aria-label="Up one folder"
-            className="rounded-md border border-gray-600 px-2 text-gray-300 hover:bg-white/5 disabled:opacity-40">
+            className="rounded-md border border-gray-600 px-2 text-gray-300 hover:bg-white/[0.04] disabled:opacity-40">
             <ArrowUp size={15} />
           </button>
           <input
@@ -76,9 +76,9 @@ const FolderBrowser = ({ onOpen, onClose }) => {
             spellCheck={false}
             aria-label="Folder path"
             placeholder="~/projects/my-app"
-            className="min-w-0 flex-1 rounded-md border border-gray-600 bg-[#1a1b1e] px-2.5 py-1.5 font-mono text-xs text-gray-100 outline-none focus:border-gray-400"
+            className="min-w-0 flex-1 rounded-md border border-gray-600 bg-sunken px-2.5 py-1.5 font-mono text-xs text-gray-100 outline-none focus:border-gray-400"
           />
-          <button type="submit" className="rounded-md border border-gray-600 px-2.5 text-xs text-gray-200 hover:bg-white/5">Go</button>
+          <button type="submit" className="rounded-md border border-gray-600 px-2.5 text-xs text-gray-200 hover:bg-white/[0.04]">Go</button>
         </form>
 
         {listing?.roots?.length > 1 && (
@@ -102,7 +102,7 @@ const FolderBrowser = ({ onOpen, onClose }) => {
               {listing?.entries?.map((entry) => (
                 <li key={entry.path}>
                   <button type="button" onClick={() => go(entry.path)} onDoubleClick={() => open(entry.path)}
-                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-gray-700/70">
+                    className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-gray-200 hover:bg-white/[0.04]">
                     <Folder size={15} className="shrink-0 text-gray-400" />
                     <span className="min-w-0 flex-1 truncate">{entry.name}</span>
                     <ChevronRight size={14} className="shrink-0 text-gray-500" />
@@ -119,7 +119,7 @@ const FolderBrowser = ({ onOpen, onClose }) => {
           <span className="min-w-0 flex-1 truncate text-xs text-gray-400" title={listing?.path}>
             {listing && !listing.can_open ? 'Open a folder inside this one' : listing?.path}
           </span>
-          <button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-sm text-gray-300 hover:bg-white/5">
+          <button type="button" onClick={onClose} className="rounded-md px-3 py-1.5 text-sm text-gray-300 hover:bg-white/[0.04]">
             Cancel
           </button>
           <button type="button" onClick={() => listing && open(listing.path)} disabled={!listing?.can_open || opening || loading}
